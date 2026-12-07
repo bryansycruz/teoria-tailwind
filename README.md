@@ -63,6 +63,7 @@ Teoria/
 ├── index.html                  PÁGINA PRINCIPAL del sitio: proyecto Rueda Libre (HTML + CSS + Tailwind)
 ├── gracias.html                Página a la que se redirige tras enviar el formulario
 ├── css/styles.css              CSS propio de Rueda Libre: capas, variables, hero, botón BEM, animaciones, carrusel
+├── js/inspector.js             Inspector de estudio (opcional): toca un elemento y ve su código
 ├── netlify.toml                Configuración de despliegue (publica la raíz, sin build)
 ├── README.md                   Este archivo
 └── guia/                       Guía de estudio FrontPrep (en /guia/)
@@ -99,7 +100,7 @@ Teoria/
 | `/` (principal) | Landing **Rueda Libre**: proyecto con HTML + CSS + Tailwind | `index.html`, `gracias.html`, `css/styles.css` |
 | `/guia/` | Guía de estudio FrontPrep con los 5 módulos | carpeta `guia/` |
 
-Rueda Libre está hecha **solo con HTML + CSS + Tailwind, sin JavaScript propio**. Desde su pie de
+Rueda Libre está hecha con **HTML + CSS + Tailwind y sin JavaScript propio**, salvo una herramienta de estudio opcional: `js/inspector.js` (ver abajo). Desde su pie de
 página se llega a la guía, y desde la guía hay una tarjeta que vuelve al proyecto.
 
 Qué se aplica dónde: Tailwind para layout/espaciado/responsive; CSS propio para degradados,
@@ -115,9 +116,28 @@ Qué se aplica dónde: Tailwind para layout/espaciado/responsive; CSS propio par
 | Entrada al cargar | `@keyframes` + `.fade-up` + `--delay` | `aparecer-subiendo` |
 | Aparecer al hacer scroll | `animation-timeline: view()` dentro de `@supports` | `.reveal` |
 | Parpadeo | `animate-pulse` (Tailwind) | hero |
-| Botón "Ver esqueleto" (resalta header, nav, main, section...) | checkbox + `body:has(#ver-esqueleto:checked)` + `::before` | `.skeleton-toggle`, sección 12 de `styles.css` |
+| Ruedas que giran y carretera que avanza | `@keyframes girar` / `carretera` sobre el SVG (`transform-box: fill-box`) | `.wheel`, `.road` |
+| Barra de progreso de lectura | `animation-timeline: scroll()` | `.scroll-progress` |
+| Cinta de texto infinita (marquee) | `translateX(-50%)` con el contenido duplicado | `.marquee` |
+| Contadores que suben (0 → 1800) | `@property --n` (entero) + `counter-reset` + `content: counter()` + `view()` | `.counter` |
+| Degradado que se mueve en el banner | `background-size: 300%` + animar `background-position` | `.cta` |
+| Brillo que cruza la imagen, flecha que se desliza, subrayado del menú | `transition` + `::after` / `transform` | `.thumb`, `.link-arrow`, `.nav-link` |
+| Fuentes e iconos | Google Fonts (Fraunces, Plus Jakarta Sans) y Material Symbols; los iconos se importan dentro de `@layer theme` | `<head>` y `@import` de `styles.css` |
+| Selector de vista: Normal / Esqueleto / Tailwind vs CSS | 3 radios `name="vista"` (excluyentes) + `body:has(#vista-esqueleto:checked)` | `.skeleton-toggle`, secciones 12 y 13 de `styles.css` |
+| Vista "Esqueleto": recuadros y código de la estructura | `outline` + `::before` con el nombre de la etiqueta + panel `.skeleton-code` | sección 12 |
+| Vista "Tailwind vs CSS": marco cian = Tailwind, naranja = CSS propio, etiquetas azules con las clases reales de cada elemento (`content: attr(class)`) | selectores `[class*="text-"]` y `:is(.btn, .route-card...)` + `::before` | sección 13 |
+| Inspector: tocar un elemento → sus clases y el CSS que generan | `document.styleSheets` + `CSS.escape` (único JS propio, `js/inspector.js`) | tarjeta 0 del panel |
+| Panel visual de Tailwind: 10 tarjetas que se deslizan (espaciado, colores, bordes, tipografía, flex, grid, responsive en vivo, estados, Tailwind vs CSS lado a lado, capas) | `.styles-panel` + `.tw-track` (scroll-snap) con clases reales de Tailwind ya renderizadas | `<aside class="styles-panel">` en `index.html` |
 | Validación del formulario | `required`, `type="email"`, `minlength` + `:user-invalid` | `.field__error` |
 | Guardar el envío | Netlify Forms (`data-netlify="true"`) | `<form name="reserva">` |
+
+**Inspector (única parte con JS, opcional):** con la vista "Tailwind vs CSS" activa, tocar cualquier
+elemento muestra en la primera tarjeta del panel sus clases tal como están escritas, cada clase de
+Tailwind (`rounded-full`, `p-6`...) con el CSS real que genera, y cada clase tuya con sus reglas. Lee
+`document.styleSheets`: una hoja en línea es de Tailwind y la enlazada es `css/styles.css`. Se necesita JS
+porque el CSS no puede saber qué elemento tocaste. Para quitarlo, borra su `<script>` en el `<head>`;
+el resto de la página no cambia. Con doble clic (`file://`) el navegador no deja leer `styles.css`; funciona
+con Live Server o en Netlify.
 
 **Límites de la versión sin JS (para explicarlos en la prueba):**
 - El carrusel no avanza solo (no hay autoplay) y los puntos no se actualizan si deslizas con el dedo,

@@ -12,6 +12,17 @@
   <!-- 2) Tailwind v4 por CDN. Solo para aprender/prototipar; en producción se compila (CLI o Vite). -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
+  <!-- 3) Tipografías (Google Fonts): Fraunces para títulos, Plus Jakarta Sans para el texto.
+          Iconos: Material Symbols Outlined (se importan en css/styles.css). Se usan como
+          <span class="material-symbols-outlined">nombre</span> -->
+  <!-- Inspector de estudio (opcional): al tocar un elemento en la vista "Tailwind vs CSS" muestra su código.
+          Es el ÚNICO JavaScript propio de la página; si quitas esta línea, todo lo demás sigue funcionando. -->
+  <script defer src="js/inspector.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 </head>
 
 <!--
@@ -28,19 +39,28 @@
     Saltar al contenido
   </a>
 
-  <!-- VER ESQUELETO (sin JS): un checkbox. Cuando está marcado, el CSS (css/styles.css, sección 12)
-       dibuja un recuadro y una etiqueta sobre cada etiqueta semántica de la página:
-       header, nav, main, section, article, form y footer. -->
-  <label class="skeleton-toggle">
-    <input type="checkbox" id="ver-esqueleto">
-    Ver esqueleto
-  </label>
+  <!-- ANIMACIÓN: barra de progreso de lectura. Crece con el scroll de la página
+       (animation-timeline: scroll(), ver css/styles.css). Decorativa. -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SELECTOR DE VISTA (sin JS): tres botones de radio con el mismo name="vista".
+       Los radios son excluyentes entre sí, así que solo una vista está activa a la vez.
+       El CSS (css/styles.css, secciones 12 y 13) mira cuál está marcado con :has(...:checked):
+       - Esqueleto: recuadros de colores en header, nav, main, section, article, form, footer.
+       - Estilos:   marca qué viene de Tailwind y qué de nuestro CSS. -->
+  <fieldset class="skeleton-toggle">
+    <legend class="sr-only">Vista de la página</legend>
+    <label><input type="radio" name="vista" id="vista-normal" checked> Normal</label>
+    <label><input type="radio" name="vista" id="vista-esqueleto"> Esqueleto</label>
+    <label><input type="radio" name="vista" id="vista-estilos"> Tailwind vs CSS</label>
+  </fieldset>
 
   <!-- ===================== HEADER + NAV ===================== -->
   <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-      <a href="#inicio" class="text-xl font-extrabold tracking-tight">
-        Rueda<span class="text-green-500">Libre</span>
+      <a href="#inicio" class="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+        <span class="logo-mark" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">directions_bike</span></span>
+        <span>Rueda<span class="text-green-500">Libre</span></span>
       </a>
 
       <!-- MENÚ SIN JS ("checkbox hack"):
@@ -50,7 +70,7 @@
            "peer" va en el checkbox y debe estar ANTES (en el HTML) de lo que reacciona. -->
       <input id="menu-toggle" type="checkbox" class="peer sr-only" aria-label="Abrir o cerrar el menú">
       <label for="menu-toggle"
-             class="cursor-pointer rounded-lg p-2 hover:bg-slate-800 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500 md:hidden">
+             class="cursor-pointer rounded-lg p-2.5 hover:bg-slate-800 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500 md:hidden">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -61,10 +81,13 @@
       <nav aria-label="Principal"
            class="absolute left-0 top-full hidden w-full peer-checked:block border-b border-slate-800 bg-slate-900 p-4
                   md:static md:block md:w-auto md:border-0 md:bg-transparent md:p-0">
-        <ul class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
-          <li><a class="text-slate-300 hover:text-green-400" href="#rutas">Rutas</a></li>
-          <li><a class="text-slate-300 hover:text-green-400" href="#como-funciona">¿Cómo funciona?</a></li>
-          <li><a class="text-slate-300 hover:text-green-400" href="#planes">Planes</a></li>
+        <ul class="flex flex-col gap-4 md:flex-row md:items-center md:gap-5 lg:gap-7">
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#inicio"><span class="material-symbols-outlined" aria-hidden="true">home</span> Inicio</a></li>
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#nosotros"><span class="material-symbols-outlined" aria-hidden="true">groups</span> Nosotros</a></li>
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#rutas"><span class="material-symbols-outlined" aria-hidden="true">route</span> Rutas</a></li>
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#opiniones"><span class="material-symbols-outlined" aria-hidden="true">star</span> Opiniones</a></li>
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#planes"><span class="material-symbols-outlined" aria-hidden="true">sell</span> Planes</a></li>
+          <li><a class="nav-link flex items-center gap-1.5 py-2 text-sm md:py-0 text-slate-300 hover:text-green-400" href="#contacto"><span class="material-symbols-outlined" aria-hidden="true">mail</span> Contacto</a></li>
           <li><a class="btn !py-2" href="#reserva">Reservar</a></li>
         </ul>
       </nav>
@@ -97,14 +120,105 @@
 
         <!-- Ilustración decorativa: aria-hidden porque no aporta información -->
         <div class="hero__bike flex justify-center" aria-hidden="true">
+          <!-- ANIMACIÓN: .wheel gira (girar), .road es el suelo que avanza (carretera) -->
           <svg viewBox="0 0 200 120" class="w-full max-w-md" fill="none" stroke="#22c55e" stroke-width="4"
                stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="45" cy="80" r="28" />
-            <circle cx="155" cy="80" r="28" />
+            <g class="wheel">
+              <circle cx="45" cy="80" r="28" />
+              <path stroke-width="1.5" opacity=".6" d="M45 52v56M17 80h56M25 60l40 40M65 60 25 100" />
+            </g>
+            <g class="wheel">
+              <circle cx="155" cy="80" r="28" />
+              <path stroke-width="1.5" opacity=".6" d="M155 52v56M127 80h56M135 60l40 40M175 60l-40 40" />
+            </g>
             <path d="M45 80 80 40h40l35 40M80 40l25 40h-60M120 40l-15 40M72 30h20M115 28l10-10h12" />
+            <path class="road" stroke="#475569" stroke-width="2" d="M0 114H200" />
           </svg>
         </div>
       </div>
+    </section>
+
+    <!-- ===================== CINTA DE TEXTO (marquee) =====================
+         ANIMACIÓN: el texto se desplaza sin parar. El contenido está DUPLICADO a propósito:
+         cuando la primera mitad sale, la segunda ocupa su lugar y el bucle no se nota. -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Casco incluido</span><span>Luces para la noche</span><span>Guías locales</span><span>Seguro de ruta</span><span>Grupos pequeños</span><span>Bicis revisadas</span>
+        <span>Casco incluido</span><span>Luces para la noche</span><span>Guías locales</span><span>Seguro de ruta</span><span>Grupos pequeños</span><span>Bicis revisadas</span>
+      </div>
+    </div>
+
+    <!-- ===================== SERVICIOS (4 tarjetas con icono) =====================
+         Mobile-first: en móvil cada tarjeta es una FILA (icono a la izquierda, texto a la derecha);
+         desde sm: pasa a tarjeta vertical centrada (sm:block, sm:text-center). -->
+    <section id="servicios" class="mx-auto max-w-6xl px-4 py-14" aria-labelledby="servicios-titulo">
+      <h2 id="servicios-titulo" class="sr-only">Qué incluye tu salida</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <article class="reveal feature-card flex items-center gap-4 rounded-xl border border-slate-700 bg-slate-800 p-5 text-left sm:block sm:p-6 sm:text-center">
+          <span class="icon-badge shrink-0 sm:mx-auto icon-badge--1"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span></span>
+          <div>
+            <h3 class="font-bold sm:mt-4">Casco y luces</h3>
+            <p class="mt-1 text-sm text-slate-400 sm:mt-2">Equipo de seguridad completo incluido en cada salida.</p>
+          </div>
+        </article>
+        <article class="reveal feature-card flex items-center gap-4 rounded-xl border border-slate-700 bg-slate-800 p-5 text-left sm:block sm:p-6 sm:text-center">
+          <span class="icon-badge shrink-0 sm:mx-auto icon-badge--2"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
+          <div>
+            <h3 class="font-bold sm:mt-4">Guías locales</h3>
+            <p class="mt-1 text-sm text-slate-400 sm:mt-2">Conocen cada calle, mirador y atajo de la ciudad.</p>
+          </div>
+        </article>
+        <article class="reveal feature-card flex items-center gap-4 rounded-xl border border-slate-700 bg-slate-800 p-5 text-left sm:block sm:p-6 sm:text-center">
+          <span class="icon-badge shrink-0 sm:mx-auto icon-badge--3"><span class="material-symbols-outlined" aria-hidden="true">directions_bike</span></span>
+          <div>
+            <h3 class="font-bold sm:mt-4">Bicis revisadas</h3>
+            <p class="mt-1 text-sm text-slate-400 sm:mt-2">Mantenimiento antes de cada ruta, en tu talla.</p>
+          </div>
+        </article>
+        <article class="reveal feature-card flex items-center gap-4 rounded-xl border border-slate-700 bg-slate-800 p-5 text-left sm:block sm:p-6 sm:text-center">
+          <span class="icon-badge shrink-0 sm:mx-auto icon-badge--4"><span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span></span>
+          <div>
+            <h3 class="font-bold sm:mt-4">Seguro de ruta</h3>
+            <p class="mt-1 text-sm text-slate-400 sm:mt-2">Cobertura para ti durante todo el recorrido.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== NOSOTROS (texto + ilustración + contadores) ===================== -->
+    <section id="nosotros" class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2" aria-labelledby="nosotros-titulo">
+      <div class="reveal">
+        <h2 id="nosotros-titulo" class="text-3xl font-bold">¿Qué es Rueda Libre?</h2>
+        <p class="mt-4 text-slate-300">
+          Somos un equipo de ciclistas que convierte la ciudad en una ruta. Diseñamos recorridos seguros,
+          con guías que conocen cada rincón, para que pedalear de noche sea una experiencia y no un riesgo.
+        </p>
+
+        <!-- ANIMACIÓN: contadores que suben de 0 al número final al hacer scroll (@property + counter).
+             El número real va en .sr-only para lectores de pantalla; el animado es decorativo. -->
+        <ul class="mt-6 grid grid-cols-3 gap-3">
+          <li class="stat rounded-xl border border-slate-700 bg-slate-800 p-4">
+            <span class="sr-only">Más de 1800 ciclistas</span>
+            <span class="stat__num counter counter--plus" style="--to:1800" aria-hidden="true"></span>
+            <span class="block text-xs text-slate-400" aria-hidden="true">Ciclistas</span>
+          </li>
+          <li class="stat rounded-xl border border-slate-700 bg-slate-800 p-4">
+            <span class="sr-only">12 rutas</span>
+            <span class="stat__num counter" style="--to:12" aria-hidden="true"></span>
+            <span class="block text-xs text-slate-400" aria-hidden="true">Rutas</span>
+          </li>
+          <li class="stat rounded-xl border border-slate-700 bg-slate-800 p-4">
+            <span class="sr-only">98 por ciento de satisfacción</span>
+            <span class="stat__num counter counter--pct" style="--to:98" aria-hidden="true"></span>
+            <span class="block text-xs text-slate-400" aria-hidden="true">Satisfacción</span>
+          </li>
+        </ul>
+
+        <a class="btn mt-8" href="#como-funciona">Conoce cómo funciona</a>
+      </div>
+
+      <!-- Ilustración decorativa: anillo que gira + bici que flota -->
+      <div class="about-visual reveal" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">directions_bike</span></div>
     </section>
 
     <!-- ===================== RUTAS ===================== -->
@@ -118,26 +232,66 @@
         <!-- ANIMACIÓN C) "reveal": aparece al hacer scroll, solo con CSS
              (animation-timeline: view(), ver css/styles.css) -->
         <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <div class="thumb thumb--1 -mx-6 -mt-6 mb-5" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">location_city</span></div>
           <p class="text-sm font-semibold text-green-400">Fácil · 8 km</p>
           <h3 class="mt-2 text-xl font-bold">Ruta del Centro</h3>
           <p class="mt-3 text-slate-300">Plazas, murales y cafés. Ideal para estrenar la bici.</p>
           <p class="mt-5 text-2xl font-extrabold">$35.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+          <a class="link-arrow mt-4" href="#reserva">Ver ruta <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
         </article>
 
         <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <div class="thumb thumb--2 -mx-6 -mt-6 mb-5" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">nightlight</span></div>
           <p class="text-sm font-semibold text-yellow-400">Media · 18 km</p>
           <h3 class="mt-2 text-xl font-bold">Ruta Nocturna</h3>
           <p class="mt-3 text-slate-300">Luna, miradores y la ciudad iluminada desde las alturas.</p>
           <p class="mt-5 text-2xl font-extrabold">$55.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+          <a class="link-arrow mt-4" href="#reserva">Ver ruta <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
         </article>
 
         <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <div class="thumb thumb--3 -mx-6 -mt-6 mb-5" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">landscape</span></div>
           <p class="text-sm font-semibold text-red-400">Difícil · 32 km</p>
           <h3 class="mt-2 text-xl font-bold">Ruta de Montaña</h3>
           <p class="mt-3 text-slate-300">Subidas largas y senderos. Para quienes buscan reto.</p>
           <p class="mt-5 text-2xl font-extrabold">$80.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+          <a class="link-arrow mt-4" href="#reserva">Ver ruta <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
         </article>
 
+      </div>
+    </section>
+
+    <!-- ===================== EXPERIENCIAS (3 tarjetas con banner) ===================== -->
+    <section id="experiencias" class="border-y border-slate-800 bg-slate-900/60" aria-labelledby="exp-titulo">
+      <div class="mx-auto max-w-6xl px-4 py-16">
+        <h2 id="exp-titulo" class="text-center text-3xl font-bold">Experiencias para cada ciclista</h2>
+        <p class="mx-auto mt-2 max-w-xl text-center text-slate-400">Elige el ambiente que más te apetece y nosotros armamos la ruta.</p>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <article class="reveal exp-card overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
+          <div class="thumb thumb--2 thumb--tall" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">nightlight</span></div>
+          <div class="p-6">
+            <span class="inline-block rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-300">Noche</span>
+            <h3 class="mt-3 text-lg font-bold">Luces que te guían</h3>
+            <p class="mt-2 text-sm text-slate-400">Recorridos nocturnos con iluminación propia y puntos de descanso con vista.</p>
+          </div>
+        </article>
+        <article class="reveal exp-card overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
+          <div class="thumb thumb--3 thumb--tall" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">landscape</span></div>
+          <div class="p-6">
+            <span class="inline-block rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-300">Montaña</span>
+            <h3 class="mt-3 text-lg font-bold">Aire y paisaje</h3>
+            <p class="mt-2 text-sm text-slate-400">Subidas con premio: miradores abiertos, aire limpio y fotos que valen la pena.</p>
+          </div>
+        </article>
+        <article class="reveal exp-card overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
+          <div class="thumb thumb--1 thumb--tall" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">family_restroom</span></div>
+          <div class="p-6">
+            <span class="inline-block rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-300">En familia</span>
+            <h3 class="mt-3 text-lg font-bold">Rutas para todos</h3>
+            <p class="mt-2 text-sm text-slate-400">Tramos planos y paradas frecuentes para pedalear con niños y mayores.</p>
+          </div>
+        </article>
+        </div>
       </div>
     </section>
 
@@ -266,6 +420,21 @@
       </div>
     </section>
 
+    <!-- ===================== BANNER CTA =====================
+         ANIMACIÓN: el degradado se desplaza lentamente (background-position + @keyframes gradiente). -->
+    <section class="mx-auto max-w-6xl px-4 py-10" aria-labelledby="cta-titulo">
+      <div class="cta reveal flex flex-col items-start gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+        <div class="flex items-center gap-4">
+          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white/15"><span class="material-symbols-outlined" aria-hidden="true">straighten</span></span>
+          <div>
+            <h2 id="cta-titulo" class="text-2xl font-bold">¿Listo para pedalear de noche?</h2>
+            <p class="mt-1 text-green-50/90">Agenda hoy tu salida y conoce la ciudad desde la bici.</p>
+          </div>
+        </div>
+        <a class="btn btn--light shrink-0" href="#reserva">Agendar salida</a>
+      </div>
+    </section>
+
     <!-- ===================== RESERVA (FORMULARIO ACCESIBLE) ===================== -->
     <section id="reserva" class="border-t border-slate-800 bg-slate-950/40" aria-labelledby="reserva-titulo">
       <div class="mx-auto max-w-xl px-4 py-16">
@@ -326,12 +495,350 @@
     </section>
   </main>
 
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="border-t border-slate-800">
-    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-slate-400 sm:flex-row sm:justify-between">
-      <p>© 2026 Rueda Libre · Proyecto de ejemplo · <a class="underline hover:text-green-400" href="guia/">Guía de estudio</a></p>
-      <p><a class="hover:text-green-400" href="mailto:hola@ruedalibre.co">hola@ruedalibre.co</a></p>
+  <!-- ===================== FOOTER =====================
+       4 columnas en pantallas grandes: marca · explorar · rutas · formulario de contacto.
+       Barra inferior: enlaces, copyright e iconos de redes. -->
+  <footer id="contacto" class="border-t border-slate-800 bg-slate-950">
+    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
+
+      <div>
+        <p class="flex items-center gap-2 text-xl font-extrabold">
+          <span class="logo-mark" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">directions_bike</span></span>
+          <span>Rueda<span class="text-green-500">Libre</span></span>
+        </p>
+        <p class="mt-4 text-sm text-slate-400">Rutas guiadas en bicicleta, de día y de noche, con equipo y seguro incluidos.</p>
+        <ul class="mt-5 space-y-3 text-sm text-slate-300">
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-green-500" aria-hidden="true">location_on</span> Calle 72 # 10-34, Bogotá</li>
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-green-500" aria-hidden="true">call</span> +57 300 123 4567</li>
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-green-500" aria-hidden="true">schedule</span> Lunes a sábado · 8:00 a.m. – 8:00 p.m.</li>
+        </ul>
+      </div>
+
+      <nav aria-label="Explorar">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Explorar</h2>
+        <ul class="mt-4 space-y-2 text-sm text-slate-400">
+          <li><a class="footer-link" href="#inicio">Inicio</a></li>
+          <li><a class="footer-link" href="#nosotros">Nosotros</a></li>
+          <li><a class="footer-link" href="#rutas">Rutas</a></li>
+          <li><a class="footer-link" href="#experiencias">Experiencias</a></li>
+          <li><a class="footer-link" href="#opiniones">Opiniones</a></li>
+          <li><a class="footer-link" href="#planes">Planes</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Rutas</h2>
+        <ul class="mt-4 space-y-2 text-sm text-slate-400">
+          <li>Ruta del Centro</li>
+          <li>Ruta Nocturna</li>
+          <li>Ruta de Montaña</li>
+          <li>Salidas en familia</li>
+          <li>Pase mensual</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Contáctenos</h2>
+        <p class="mt-4 text-sm text-slate-400">Déjanos tus datos y te escribimos con una propuesta de ruta.</p>
+        <!-- Segundo formulario de Netlify: name="contacto" (distinto al de reserva) -->
+        <form name="contacto" method="POST" action="gracias.html" data-netlify="true" class="mt-4 space-y-3">
+          <input type="hidden" name="form-name" value="contacto">
+          <label class="sr-only" for="f-nombre">Nombre</label>
+          <input id="f-nombre" name="nombre" type="text" required minlength="3" autocomplete="name" placeholder="Tu nombre"
+                 class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm" aria-describedby="f-nombre-error">
+          <p id="f-nombre-error" class="field__error">Escribe tu nombre (mínimo 3 letras).</p>
+          <label class="sr-only" for="f-email">Correo</label>
+          <input id="f-email" name="email" type="email" required autocomplete="email" placeholder="tucorreo@ejemplo.com"
+                 class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm" aria-describedby="f-email-error">
+          <p id="f-email-error" class="field__error">Escribe un correo válido.</p>
+          <button type="submit" class="btn w-full !py-2 text-sm"><span class="material-symbols-outlined" aria-hidden="true">send</span> Enviar solicitud</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
+        <p class="flex flex-wrap gap-x-4 gap-y-1">
+          <a class="footer-link" href="#inicio">Inicio</a>
+          <a class="footer-link" href="#nosotros">Nosotros</a>
+          <a class="footer-link" href="#planes">Planes</a>
+          <a class="footer-link" href="guia/">Guía de estudio</a>
+        </p>
+        <p>© 2026 Rueda Libre · Proyecto de ejemplo. Todos los derechos reservados.</p>
+        <p class="flex gap-3">
+          <a class="social-link" href="#" aria-label="Sitio web"><span class="material-symbols-outlined" aria-hidden="true">public</span></a>
+          <a class="social-link" href="#" aria-label="Galería de fotos"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span></a>
+          <a class="social-link" href="#" aria-label="Videos"><span class="material-symbols-outlined" aria-hidden="true">smart_display</span></a>
+        </p>
+      </div>
     </div>
   </footer>
+
+  <!-- TAILWIND vs CSS: panel visual (solo con la vista "Tailwind vs CSS"). Es una fila de tarjetas que se
+       desliza (scroll-snap, como el carrusel): cada tarjeta enseña una familia de utilidades YA RENDERIZADA
+       con clases reales de Tailwind. Tailwind genera esas clases aunque el panel esté oculto. -->
+  <aside class="styles-panel" aria-label="Guía visual de Tailwind y CSS propio">
+    <div class="styles-panel__head">
+      <p class="styles-panel__title">Tailwind en la práctica · desliza →</p>
+      <span class="tw-chip tw-chip--tw">cian punteado = Tailwind</span>
+      <span class="tw-chip tw-chip--css">naranja = CSS propio</span>
+      <span class="tw-chip tw-chip--tag">etiqueta azul = clases reales del elemento</span>
+      <span class="tw-chip tw-chip--tap">toca un elemento → inspector</span>
+    </div>
+    <div class="tw-track" tabindex="0">
+      <!-- Tarjeta 0: la rellena js/inspector.js cuando tocas un elemento de la página -->
+      <div class="tw-card tw-card--inspector" id="inspector" aria-live="polite">
+        <h3 class="tw-card__title">Inspector · toca un elemento de la página</h3>
+        <p class="tw-note" style="margin-top:0">Toca o haz clic en cualquier cosa de la página (un botón, un título, una tarjeta, un icono). Aquí verás:</p>
+        <ul class="tw-note" style="padding-left:1.1rem;list-style:disc">
+          <li>las <span class="tw-color">clases de Tailwind</span> que tiene (<code>rounded-full</code>, <code>p-6</code>...) y el CSS real que generan,</li>
+          <li>las <span class="css-color">clases de tu CSS</span> (<code>.btn</code>, <code>.route-card</code>...) y su código.</li>
+        </ul>
+        <p class="tw-note">En esta vista, tocar no navega ni envía formularios: solo inspecciona. Desliza para ver más tarjetas →</p>
+        <noscript><p class="tw-note">El inspector necesita JavaScript.</p></noscript>
+      </div>
+
+      <div class="tw-card">
+        <h3 class="tw-card__title">1 · Espaciado: p- (padding), m- (margen), gap-</h3>
+        <p class="tw-note" style="margin:0 0 .6rem">1 unidad = 0.25rem = 4px. El cuadro verde es el contenido; el azul oscuro es el padding.</p>
+        <div class="flex items-end gap-4">
+          <div><div class="bg-cyan-900 p-1"><div class="h-8 w-8 bg-cyan-400"></div></div><p class="tw-cap">p-1 · 4px</p></div>
+          <div><div class="bg-cyan-900 p-3"><div class="h-8 w-8 bg-cyan-400"></div></div><p class="tw-cap">p-3 · 12px</p></div>
+          <div><div class="bg-cyan-900 p-6"><div class="h-8 w-8 bg-cyan-400"></div></div><p class="tw-cap">p-6 · 24px</p></div>
+        </div>
+        <div class="mt-4 flex gap-1"><span class="h-6 w-6 bg-green-500"></span><span class="h-6 w-6 bg-green-500"></span><span class="h-6 w-6 bg-green-500"></span></div><p class="tw-cap">flex gap-1 · 4px entre cajas</p>
+        <div class="mt-3 flex gap-4"><span class="h-6 w-6 bg-green-500"></span><span class="h-6 w-6 bg-green-500"></span><span class="h-6 w-6 bg-green-500"></span></div><p class="tw-cap">flex gap-4 · 16px entre cajas</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">2 · Colores: color-número (100 claro → 900 oscuro)</h3>
+        <div class="grid grid-cols-9 gap-0.5">
+          <span class="h-9 bg-green-100"></span><span class="h-9 bg-green-200"></span><span class="h-9 bg-green-300"></span>
+          <span class="h-9 bg-green-400"></span><span class="h-9 bg-green-500"></span><span class="h-9 bg-green-600"></span>
+          <span class="h-9 bg-green-700"></span><span class="h-9 bg-green-800"></span><span class="h-9 bg-green-900"></span>
+        </div>
+        <div class="grid grid-cols-9 gap-0.5 text-center" style="font-size:.6rem;color:#94a3b8"><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span><span>700</span><span>800</span><span>900</span></div>
+        <div class="mt-4 grid grid-cols-4 gap-2 text-center text-xs font-bold">
+          <span class="rounded bg-sky-400 py-3 text-slate-900">bg-sky-400</span>
+          <span class="rounded bg-yellow-400 py-3 text-slate-900">bg-yellow-400</span>
+          <span class="rounded bg-rose-400 py-3 text-slate-900">bg-rose-400</span>
+          <span class="rounded bg-slate-700 py-3 text-white">bg-slate-700</span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3 text-sm font-bold">
+          <span class="text-green-400">text-green-400</span>
+          <span class="rounded border-2 border-yellow-400 px-2">border-yellow-400</span>
+          <span class="rounded bg-green-500/30 px-2">bg-green-500/30</span>
+        </div><p class="tw-cap">bg- fondo · text- texto · border- borde · /30 = 30 % de opacidad</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">3 · Bordes y esquinas: border, rounded</h3>
+        <div class="flex flex-wrap items-center gap-3">
+          <div><div class="h-12 w-12 bg-green-500"></div><p class="tw-cap">rounded-none</p></div>
+          <div><div class="h-12 w-12 rounded-md bg-green-500"></div><p class="tw-cap">rounded-md</p></div>
+          <div><div class="h-12 w-12 rounded-xl bg-green-500"></div><p class="tw-cap">rounded-xl</p></div>
+          <div><div class="h-12 w-12 rounded-full bg-green-500"></div><p class="tw-cap">rounded-full</p></div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <div><div class="h-12 w-12 border border-cyan-400"></div><p class="tw-cap">border</p></div>
+          <div><div class="h-12 w-12 border-4 border-cyan-400"></div><p class="tw-cap">border-4</p></div>
+          <div><div class="h-12 w-12 border-2 border-dashed border-cyan-400"></div><p class="tw-cap">border-dashed</p></div>
+          <div><div class="h-12 w-12 rounded-xl ring-4 ring-green-500/50"></div><p class="tw-cap">ring-4</p></div>
+        </div>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">4 · Tipografía: text-, font-, tracking-</h3>
+        <div class="flex items-end gap-4 leading-none">
+          <span class="text-sm">Aa</span><span class="text-base">Aa</span><span class="text-xl">Aa</span><span class="text-3xl">Aa</span><span class="text-5xl">Aa</span>
+        </div><p class="tw-cap">text-sm · base · xl · 3xl · 5xl</p>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-lg">
+          <span class="font-light">light</span><span class="font-normal">normal</span><span class="font-bold">bold</span><span class="font-extrabold">extrabold</span>
+        </div><p class="tw-cap">font-light · normal · bold · extrabold</p>
+        <p class="mt-4 text-sm font-bold uppercase tracking-widest text-green-400">uppercase tracking-widest</p>
+        <p class="mt-2 max-w-[18ch] text-slate-300">max-w-[18ch] limita el ancho a 18 caracteres para que se lea mejor.</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">5 · Flexbox: flex, justify-, items-</h3>
+        <div class="flex justify-between border border-dashed border-slate-600 p-2">
+          <span class="h-8 w-8 bg-green-500"></span><span class="h-8 w-8 bg-green-500"></span><span class="h-8 w-8 bg-green-500"></span>
+        </div><p class="tw-cap">flex justify-between</p>
+        <div class="mt-3 flex items-center gap-2 border border-dashed border-slate-600 p-2">
+          <span class="h-5 w-8 bg-green-500"></span><span class="h-10 w-8 bg-green-500"></span><span class="h-7 w-8 bg-green-500"></span>
+        </div><p class="tw-cap">flex items-center gap-2 (centrados en vertical)</p>
+        <div class="mt-3 flex flex-col items-center gap-1 border border-dashed border-slate-600 p-2">
+          <span class="h-4 w-16 bg-green-500"></span><span class="h-4 w-10 bg-green-500"></span><span class="h-4 w-6 bg-green-500"></span>
+        </div><p class="tw-cap">flex flex-col items-center (en columna)</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">6 · Grid: grid, grid-cols-, col-span-</h3>
+        <div class="grid grid-cols-3 gap-1 text-center text-xs font-bold text-slate-900">
+          <span class="rounded bg-sky-400 py-2">1</span><span class="rounded bg-sky-400 py-2">2</span><span class="rounded bg-sky-400 py-2">3</span>
+          <span class="rounded bg-sky-400 py-2">4</span><span class="rounded bg-sky-400 py-2">5</span><span class="rounded bg-sky-400 py-2">6</span>
+        </div><p class="tw-cap">grid grid-cols-3 gap-1</p>
+        <div class="mt-3 grid grid-cols-3 gap-1 text-center text-xs font-bold text-slate-900">
+          <span class="col-span-2 rounded bg-green-400 py-2">col-span-2</span><span class="rounded bg-sky-400 py-2">1</span>
+          <span class="rounded bg-sky-400 py-2">1</span><span class="col-span-2 rounded bg-green-400 py-2">col-span-2</span>
+        </div><p class="tw-cap">col-span-2 ocupa 2 columnas</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">7 · Responsive (mobile-first): sm: md: lg:</h3>
+        <p class="tw-note" style="margin:0 0 .4rem">Estás viendo el breakpoint (cambia al redimensionar):</p>
+        <p class="text-2xl font-extrabold text-cyan-300">
+          <span class="sm:hidden">base · menos de 640px</span>
+          <span class="hidden sm:inline md:hidden">sm · desde 640px</span>
+          <span class="hidden md:inline lg:hidden">md · desde 768px</span>
+          <span class="hidden lg:inline xl:hidden">lg · desde 1024px</span>
+          <span class="hidden xl:inline">xl · desde 1280px</span>
+        </p>
+        <div class="mt-3 grid grid-cols-5 gap-1 text-center text-xs font-bold">
+          <span class="rounded bg-cyan-400 py-1 text-slate-900">base</span>
+          <span class="rounded bg-slate-700 py-1 text-white sm:bg-cyan-400 sm:text-slate-900">sm:</span>
+          <span class="rounded bg-slate-700 py-1 text-white md:bg-cyan-400 md:text-slate-900">md:</span>
+          <span class="rounded bg-slate-700 py-1 text-white lg:bg-cyan-400 lg:text-slate-900">lg:</span>
+          <span class="rounded bg-slate-700 py-1 text-white xl:bg-cyan-400 xl:text-slate-900">xl:</span>
+        </div><p class="tw-cap">lo sin prefijo vale siempre; cada prefijo se SUMA hacia arriba</p>
+        <div class="mt-3 grid grid-cols-1 gap-1 text-center text-xs font-bold text-slate-900 sm:grid-cols-3">
+          <span class="rounded bg-green-400 py-2">1</span><span class="rounded bg-green-400 py-2">2</span><span class="rounded bg-green-400 py-2">3</span>
+        </div><p class="tw-cap">grid-cols-1 sm:grid-cols-3 → columna en móvil, fila desde 640px</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">8 · Estados: hover: focus: active: group-hover:</h3>
+        <button type="button" class="rounded-full bg-green-500 px-4 py-2 text-sm font-bold text-green-950 transition hover:-translate-y-1 hover:bg-green-300 focus-visible:ring-4 focus-visible:ring-cyan-300 active:scale-95">
+          Pasa el ratón · toca · Tab
+        </button><p class="tw-cap">hover:bg-green-300 hover:-translate-y-1 focus-visible:ring-4 active:scale-95</p>
+        <div class="group mt-4 rounded-lg border border-slate-600 p-3 transition hover:border-green-400">
+          <p class="text-slate-300 transition group-hover:text-green-400">Pasa el ratón sobre toda esta caja</p>
+          <p class="text-xs text-slate-500 group-hover:text-green-200">group-hover: cambia al hijo cuando el PADRE (group) recibe el hover</p>
+        </div>
+        <div class="mt-4 flex items-center gap-5">
+          <button type="button" disabled class="rounded-full bg-green-500 px-3 py-1 text-xs font-bold text-green-950 disabled:opacity-40">disabled</button>
+          <span class="material-symbols-outlined animate-spin text-green-400" aria-hidden="true">sync</span>
+          <span class="material-symbols-outlined animate-bounce text-sky-400" aria-hidden="true">arrow_downward</span>
+          <span class="material-symbols-outlined animate-pulse text-rose-400" aria-hidden="true">favorite</span>
+        </div><p class="tw-cap">disabled:opacity-40 · animate-spin · animate-bounce · animate-pulse</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">9 · Lo mismo, dos formas: Tailwind vs CSS propio</h3>
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="text-center">
+            <button type="button" class="rounded-full bg-green-500 px-6 py-3 font-bold text-green-950 hover:bg-green-400">Reservar</button>
+            <p class="tw-cap">Tailwind (4 clases)</p>
+          </div>
+          <div class="text-center">
+            <button type="button" class="demo-btn">Reservar</button>
+            <p class="tw-cap">CSS propio (.demo-btn)</p>
+          </div>
+        </div>
+<pre class="tw-code"><code><span class="tw-color">&lt;button class="rounded-full bg-green-500
+  px-6 py-3 font-bold text-green-950
+  hover:bg-green-400"&gt;</span></code></pre>
+<pre class="tw-code"><code><span class="css-color">.demo-btn {
+  border-radius: 999px;
+  background: #22c55e;
+  padding: .75rem 1.5rem;
+  font-weight: 700;
+  color: #052e16;
+}
+.demo-btn:hover { background: #4ade80; }</span></code></pre>
+        <p class="tw-note">Mismo resultado. Tailwind: todo en el HTML. CSS propio: mejor si lo repites muchas veces (como .btn).</p>
+      </div>
+      <div class="tw-card">
+        <h3 class="tw-card__title">10 · Orden de capas: arriba gana</h3>
+        <div class="flex flex-col gap-1 text-xs font-bold">
+          <div class="rounded bg-cyan-400 px-3 py-2 text-slate-900">utilities · Tailwind (p-6, bg-green-500...) ↑ gana</div>
+          <div class="rounded bg-slate-600 px-3 py-2 text-white">components</div>
+          <div class="rounded bg-orange-400 px-3 py-2 text-slate-900">app · tu CSS (.btn, .route-card...)</div>
+          <div class="rounded bg-slate-600 px-3 py-2 text-white">base · Preflight (el reset de Tailwind)</div>
+          <div class="rounded bg-slate-700 px-3 py-2 text-white">theme · variables</div>
+        </div>
+        <p class="tw-note">Se declara en css/styles.css: <code>@layer theme, base, app, components, utilities;</code>. Por eso una utilidad como <code>p-6</code> puede ajustar una clase tuya.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CÓDIGO DEL ESQUELETO: se muestra solo con "Ver esqueleto" marcado (CSS, sin JS).
+       Es el HTML de esta misma página sin el contenido: solo la estructura.
+       Los < y > se escriben como &lt; y &gt; para que el navegador los muestre como texto. -->
+  <aside class="skeleton-code" aria-label="Código del esqueleto de la página">
+    <p class="skeleton-code__title">Así se ve el código del esqueleto (esta misma página, sin contenido)</p>
+<pre class="skeleton-code__pre"><code>&lt;body&gt;
+  &lt;a href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+
+  <span class="sk-header">&lt;header&gt;</span>
+    &lt;a href="#inicio"&gt;Rueda Libre&lt;/a&gt;
+    <span class="sk-nav">&lt;nav aria-label="Principal"&gt;</span>
+      &lt;ul&gt; &lt;li&gt;&lt;a&gt;Inicio&lt;/a&gt;&lt;/li&gt; ... &lt;li&gt;&lt;a class="btn"&gt;Reservar&lt;/a&gt;&lt;/li&gt; &lt;/ul&gt;
+    <span class="sk-nav">&lt;/nav&gt;</span>
+  <span class="sk-header">&lt;/header&gt;</span>
+
+  <span class="sk-main">&lt;main id="contenido"&gt;</span>
+
+    <span class="sk-section">&lt;section id="inicio"&gt;</span>            &lt;!-- hero: h1 + bici animada --&gt;
+      &lt;h1&gt;Pedalea de noche&lt;/h1&gt;  &lt;p&gt;...&lt;/p&gt;  &lt;a class="btn"&gt;Reserva tu bici&lt;/a&gt;
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    &lt;div class="marquee"&gt;...&lt;/div&gt;                  &lt;!-- cinta de texto --&gt;
+
+    <span class="sk-section">&lt;section id="servicios"&gt;</span>          &lt;!-- 4 tarjetas con icono --&gt;
+      <span class="sk-article">&lt;article&gt;</span> Casco y luces <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> Guías locales <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> Bicis revisadas <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> Seguro de ruta <span class="sk-article">&lt;/article&gt;</span>
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="nosotros"&gt;</span>           &lt;!-- texto + contadores --&gt;
+      &lt;h2&gt;¿Qué es Rueda Libre?&lt;/h2&gt;  &lt;ul&gt; 3 contadores &lt;/ul&gt;
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="rutas"&gt;</span>
+      &lt;h2&gt;Elige tu ruta&lt;/h2&gt;
+      <span class="sk-article">&lt;article&gt;</span> &lt;h3&gt;Ruta del Centro&lt;/h3&gt; ... <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> &lt;h3&gt;Ruta Nocturna&lt;/h3&gt; ... <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> &lt;h3&gt;Ruta de Montaña&lt;/h3&gt; ... <span class="sk-article">&lt;/article&gt;</span>
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="experiencias"&gt;</span>
+      &lt;h2&gt;Experiencias para cada ciclista&lt;/h2&gt;
+      <span class="sk-article">&lt;article&gt;</span> Noche <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> Montaña <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> En familia <span class="sk-article">&lt;/article&gt;</span>
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="como-funciona"&gt;</span>
+      &lt;h2&gt;¿Cómo funciona?&lt;/h2&gt;
+      &lt;ol&gt; &lt;li&gt;Elige&lt;/li&gt; &lt;li&gt;Reserva&lt;/li&gt; &lt;li&gt;Pedalea&lt;/li&gt; &lt;/ol&gt;
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="opiniones"&gt;</span>         &lt;!-- carrusel --&gt;
+      &lt;h2&gt;Lo que dicen los ciclistas&lt;/h2&gt;
+      &lt;ul&gt; &lt;li id="op-1"&gt;&lt;figure&gt;&lt;blockquote&gt;...&lt;/blockquote&gt;&lt;/figure&gt;&lt;/li&gt; ... &lt;/ul&gt;
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="planes"&gt;</span>
+      &lt;h2&gt;Planes&lt;/h2&gt;
+      <span class="sk-article">&lt;article&gt;</span> Salida única <span class="sk-article">&lt;/article&gt;</span>
+      <span class="sk-article">&lt;article&gt;</span> Pase mensual <span class="sk-article">&lt;/article&gt;</span>
+    <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section&gt;</span> &lt;!-- banner CTA animado --&gt; &lt;h2&gt;¿Listo para pedalear?&lt;/h2&gt; <span class="sk-section">&lt;/section&gt;</span>
+
+    <span class="sk-section">&lt;section id="reserva"&gt;</span>
+      &lt;h2&gt;Reserva tu bici&lt;/h2&gt;
+      <span class="sk-form">&lt;form method="POST"&gt;</span>
+        &lt;label for="nombre"&gt;Nombre&lt;/label&gt; &lt;input id="nombre" required&gt;
+        &lt;label for="email"&gt;Correo&lt;/label&gt;  &lt;input id="email" type="email" required&gt;
+        &lt;button type="submit"&gt;Confirmar reserva&lt;/button&gt;
+      <span class="sk-form">&lt;/form&gt;</span>
+    <span class="sk-section">&lt;/section&gt;</span>
+
+  <span class="sk-main">&lt;/main&gt;</span>
+
+  <span class="sk-footer">&lt;footer id="contacto"&gt;</span>
+    &lt;p&gt;marca + datos de contacto&lt;/p&gt;
+    <span class="sk-nav">&lt;nav aria-label="Explorar"&gt;</span> &lt;ul&gt;...&lt;/ul&gt; <span class="sk-nav">&lt;/nav&gt;</span>
+    &lt;h2&gt;Rutas&lt;/h2&gt; &lt;ul&gt;...&lt;/ul&gt;
+    <span class="sk-form">&lt;form name="contacto"&gt;</span> nombre · correo · enviar <span class="sk-form">&lt;/form&gt;</span>
+    &lt;p&gt;© 2026 Rueda Libre&lt;/p&gt;  &lt;a aria-label="Sitio web"&gt;...&lt;/a&gt;
+  <span class="sk-footer">&lt;/footer&gt;</span>
+&lt;/body&gt;</code></pre>
+  </aside>
 </body>
 </html>
