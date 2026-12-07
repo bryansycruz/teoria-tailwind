@@ -8,6 +8,6 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 [[headers]]
-  for = "/assets/*"
+  for = "/guia/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

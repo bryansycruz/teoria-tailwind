@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<!-- lang="es": el lector de pantalla pronuncia en español y ayuda al SEO -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sin esta línea, el móvil "finge" ser una pantalla de 980px y las media queries no funcionan -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Guía interactiva para preparar la prueba técnica: HTML semántico, CSS, Tailwind CSS e iconos.">
+  <title>FrontPrep · HTML, CSS, Tailwind e Iconos</title>
+
+  <!-- 1) NUESTRO CSS primero: declara el orden de capas (ver css/styles.css) -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- 2) Tailwind CSS v4 por CDN ("Play CDN"). Genera las clases al vuelo.
+          Solo para aprender/prototipar: en producción se compila con su CLI o Vite. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- 3) Font Awesome (solo para los ejemplos del Módulo 4) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
+
+  <!-- 4) Librerías JS. "defer" = se descargan en paralelo y se ejecutan EN ORDEN
+          cuando el HTML ya está completo (por eso no hace falta DOMContentLoaded). -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js" data-manual></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- 5) Nuestros scripts: utilidades → datos → módulos → main (el último) -->
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/copy.js"></script>
+  <script defer src="js/data/semantic-tags.js"></script>
+  <script defer src="js/data/tailwind-map.js"></script>
+  <script defer src="js/data/faq-questions.js"></script>
+  <script defer src="js/modules/semantic.js"></script>
+  <script defer src="js/modules/css-lab.js"></script>
+  <script defer src="js/modules/tailwind.js"></script>
+  <script defer src="js/modules/icons.js"></script>
+  <script defer src="js/modules/faq.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+
+<body>
+  <!-- Primer elemento enfocable: permite saltar el menú con el teclado -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Región invisible donde JS escribe avisos ("¡Copiado!") para lectores de pantalla -->
+  <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+  <!-- ============ BARRA SUPERIOR (solo móvil) ============ -->
+  <header class="topbar">
+    <!-- Botón (no enlace): ABRE algo, no navega. aria-expanded indica si está abierto -->
+    <button class="topbar__menu" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+    <a class="brand" href="#inicio"><span class="brand__logo" aria-hidden="true">&lt;/&gt;</span> FrontPrep</a>
+  </header>
+
+  <div class="layout">
+    <!-- ============ MENÚ LATERAL ============
+         Es un <div> que CONTIENE un <nav>. No usamos <aside>: <aside> es para
+         contenido "complementario" (relacionado pero prescindible), y la
+         navegación principal no lo es. -->
+    <div id="sidebar" class="sidebar">
+      <a class="brand" href="#inicio"><span class="brand__logo" aria-hidden="true">&lt;/&gt;</span> FrontPrep</a>
+
+      <nav aria-label="Módulos de estudio">
+        <p class="sidebar__label">Módulos</p>
+        <ol class="nav-list">
+          <li><a class="nav-link" href="#inicio"><span class="nav-link__num">0</span> Inicio</a></li>
+          <li>
+            <a class="nav-link" href="#semantico"><span class="nav-link__num">1</span> HTML semántico</a>
+            <ul class="nav-sublist">
+              <li><a href="#sk-esqueleto">Esqueleto interactivo</a></li>
+              <li><a href="#sk-formulario">Formularios accesibles</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="#css-lab"><span class="nav-link__num">2</span> Laboratorio CSS</a></li>
+          <li>
+            <a class="nav-link" href="#tailwind"><span class="nav-link__num">3</span> Tailwind vs CSS</a>
+            <ul class="nav-sublist">
+              <li><a href="#tw-tabla">Equivalencias</a></li>
+              <li><a href="#tw-playground">Playground</a></li>
+              <li><a href="#tw-estados">Estados</a></li>
+            </ul>
+          </li>
+          <li>
+            <a class="nav-link" href="#iconos"><span class="nav-link__num">4</span> Iconos y UI</a>
+            <ul class="nav-sublist">
+              <li><a href="#ic-metodos">Formas de integrarlos</a></li>
+              <li><a href="#ic-a11y">Accesibilidad</a></li>
+              <li><a href="#ic-galeria">Componentes</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="#faq"><span class="nav-link__num">5</span> Preguntas de prueba</a></li>
+        </ol>
+      </nav>
+
+      <div class="progress">
+        <p class="progress__title">Tu progreso</p>
+        <div class="progress__bar"><span class="progress__fill"></span></div>
+        <p class="progress__text">0 temas repasados</p>
+      </div>
+    </div>
+
+    <div class="backdrop" hidden></div>
+
+    <!-- Columna derecha: <main> + <footer>. El footer va FUERA de <main>
+         para que funcione como pie de todo el sitio (rol "contentinfo"). -->
+    <div class="content">
+    <!-- ============ CONTENIDO PRINCIPAL ============
+         Un solo <main> visible por página. tabindex="-1" permite que el
+         skip-link le pase el foco. -->
+    <main id="contenido" class="main" tabindex="-1">
+
+      <!-- ===================== INICIO ===================== -->
+      <section id="inicio" class="module hero" aria-labelledby="inicio-title">
+        <p class="module__eyebrow">Prueba técnica · Frontend</p>
+        <h1 id="inicio-title">HTML semántico, CSS, Tailwind e iconos, <span class="hero__accent">practicando</span>.</h1>
+        <p class="module__intro hero__intro">
+          Cada módulo combina explicación corta, demos que puedes tocar, código listo para copiar
+          y los errores que más se repiten en pruebas técnicas. Marca cada tema como
+          <strong>Repasado</strong> y sigue tu progreso en el menú.
+        </p>
+
+        <div class="card-grid hero__cards">
+          <a class="info-card" href="#semantico">
+            <span class="badge badge--accent">Módulo 1</span>
+            <h2 class="info-card__title">HTML semántico</h2>
+            <p>Esqueleto interactivo, encabezados, button vs a y formularios accesibles.</p>
+          </a>
+          <a class="info-card" href="#css-lab">
+            <span class="badge badge--accent">Módulo 2</span>
+            <h2 class="info-card__title">Laboratorio CSS</h2>
+            <p>Box model, Flexbox, Grid, position, especificidad, media queries y unidades.</p>
+          </a>
+          <a class="info-card" href="#tailwind">
+            <span class="badge badge--accent">Módulo 3</span>
+            <h2 class="info-card__title">Tailwind vs CSS puro</h2>
+            <p>Equivalencias, playground responsive y estados hover/focus.</p>
+          </a>
+          <a class="info-card" href="#iconos">
+            <span class="badge badge--accent">Módulo 4</span>
+            <h2 class="info-card__title">Iconos y componentes</h2>
+            <p>SVG, Lucide, Font Awesome y Heroicons con buena accesibilidad.</p>
+          </a>
+          <a class="info-card" href="#faq">
+            <span class="badge badge--accent">Módulo 5</span>
+            <h2 class="info-card__title">Preguntas de prueba</h2>
+            <p>Respuestas cortas por tema y modo repaso con preguntas al azar.</p>
+          </a>
+          <!-- Proyecto aparte: es la página principal del sitio (../index.html) -->
+          <a class="info-card" href="../">
+            <span class="badge badge--accent">Ejemplo</span>
+            <h2 class="info-card__title">Proyecto Rueda Libre</h2>
+            <p>Landing completa con HTML, CSS y Tailwind: carrusel, animaciones y formulario, sin JS.</p>
+          </a>
+        </div>
+
+        <div class="topic">
+          <h2 class="topic__title">Cómo leer los avisos</h2>
+          <div class="split">
+            <div class="callout callout--tip">
+              <p class="callout__title">Tip</p>
+              <p>Un atajo o buena práctica que te ahorra tiempo.</p>
+            </div>
+            <div class="callout callout--error">
+              <p class="callout__title">Error común</p>
+              <p>Lo que más se equivoca en las pruebas técnicas.</p>
+            </div>
+            <div class="callout callout--exam">
+              <p class="callout__title">Pregunta de examen</p>
+              <p>Algo que suelen preguntar en teoría o en entrevista.</p>
+            </div>
+          </div>
+          <p class="muted small">Para estudiar el código: abre esta carpeta en VS Code. Empieza por
+            <code>index.html</code>, luego <code>css/styles.css</code> y <code>css/base.css</code>.
+            El orden de lectura completo está en <code>README.md</code>.</p>
+        </div>
+      </section>
+
+      <!-- ===================== MÓDULO 1 ===================== -->
+<section id="semantico" class="module" aria-labelledby="semantico-title">
+        <header class="module__header">
+          <p class="module__eyebrow">Módulo 1</p>
+          <h2 id="semantico-title">Esqueleto de HTML semántico</h2>
+          <p class="module__intro">
+            HTML semántico es elegir la etiqueta por lo que el contenido <strong>significa</strong>,
+            no por cómo se ve. Lectores de pantalla, buscadores y otros desarrolladores entienden
+            la página gracias a esas etiquetas. El aspecto lo pone CSS.
+          </p>
+        </header>
+
+        <!-- ---------- 1.1 Esqueleto interactivo ---------- -->
+        <div id="sk-esqueleto" class="topic">
+          <div class="topic__title">
+            <h3>Esqueleto interactivo</h3>
+            <label class="review-check"><input type="checkbox" data-review="m1-skeleton"> Repasado</label>
+          </div>
+          <p class="topic__lead">Pasa el cursor o haz clic en una etiqueta, o directamente en una zona del dibujo.</p>
+
+          <!-- Los botones de etiquetas los crea js/modules/semantic.js desde js/data/semantic-tags.js -->
+          <div class="chip-group sk-chips" id="sk-chips" role="group" aria-label="Etiquetas semánticas"></div>
+
+          <div class="toolbar sk-toolbar">
+            <label class="switch"><input type="checkbox" id="sk-divs-toggle"> Versión con divs</label>
+            <label class="switch"><input type="checkbox" id="sk-outline-toggle"> Mapa de encabezados</label>
+          </div>
+
+          <div class="sk-layout">
+            <figure class="sk-figure">
+              <!-- OJO: el wireframe usa <div> a propósito. Es un DIBUJO de una página,
+                   no la página real: si usáramos <main> aquí habría dos <main> visibles (inválido).
+                   aria-hidden="true": es decorativo para el lector de pantalla; los botones
+                   de arriba ofrecen la misma información de forma accesible. -->
+              <div class="sk-page" id="sk-page" aria-hidden="true">
+
+                <div class="sk-zone sk-header" data-tag="header" data-label="<header>" data-div="<div class=&quot;header&quot;>">
+                  <span class="sk-logo">Rueda</span>
+                  <div class="sk-zone sk-nav" data-tag="nav" data-label="<nav>" data-div="<div class=&quot;menu&quot;>">
+                    <span class="sk-link"></span><span class="sk-link"></span><span class="sk-link"></span>
+                  </div>
+                  <span class="sk-zone sk-btn" data-tag="button" data-label="<a>" data-div="<div onclick>">Reserva</span>
+                </div>
+
+                <div class="sk-zone sk-main" data-tag="main" data-label="<main>" data-div="<div class=&quot;content&quot;>">
+
+                  <div class="sk-zone sk-hero" data-tag="section" data-label="<section>" data-div="<div class=&quot;hero&quot;>">
+                    <span class="sk-zone sk-h sk-h--1" data-tag="headings" data-label="<h1>" data-div="<div class=&quot;title&quot;>">Descubre Medellín en bici</span>
+                    <span class="sk-line"></span><span class="sk-line sk-line--short"></span>
+                    <div class="sk-actions">
+                      <span class="sk-zone sk-btn" data-tag="button" data-label="<a>" data-div="<span onclick>">Ver rutas</span>
+                      <span class="sk-zone sk-btn sk-btn--ghost" data-tag="button" data-label="<button>" data-div="<div onclick>">Ver video</span>
+                    </div>
+                  </div>
+
+                  <div class="sk-cols">
+                    <div class="sk-zone sk-plans" data-tag="section" data-label="<section>" data-div="<div class=&quot;plans&quot;>">
+                      <span class="sk-zone sk-h sk-h--2" data-tag="headings" data-label="<h2>" data-div="<div class=&quot;subtitle&quot;>">Planes</span>
+                      <div class="sk-cards">
+                        <div class="sk-zone sk-card" data-tag="article" data-label="<article>" data-div="<div class=&quot;card&quot;>">
+                          <span class="sk-zone sk-h sk-h--3" data-tag="headings" data-label="<h3>" data-div="<div>">Individual</span>
+                          <span class="sk-line"></span><span class="sk-price">$55.000</span>
+                        </div>
+                        <div class="sk-zone sk-card" data-tag="article" data-label="<article>" data-div="<div class=&quot;card&quot;>">
+                          <span class="sk-zone sk-h sk-h--3" data-tag="headings" data-label="<h3>" data-div="<div>">Pareja</span>
+                          <span class="sk-line"></span><span class="sk-price">$99.000</span>
+                        </div>
+                        <div class="sk-zone sk-card" data-tag="article" data-label="<article>" data-div="<div class=&quot;card&quot;>">
+                          <span class="sk-zone sk-h sk-h--3" data-tag="headings" data-label="<h3>" data-div="<div>">Grupos</span>
+                          <span class="sk-line"></span><span class="sk-price">$45.000</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="sk-zone sk-aside" data-tag="aside" data-label="<aside>" data-div="<div class=&quot;sidebar&quot;>">
+                      <span class="sk-zone sk-h sk-h--2" data-tag="headings" data-label="<h2>" data-div="<div>">Consejos</span>
+                      <span class="sk-line"></span><span class="sk-line"></span><span class="sk-line sk-line--short"></span>
+                    </div>
+                  </div>
+
+                  <div class="sk-zone sk-routes" data-tag="section" data-label="<section>" data-div="<div class=&quot;routes&quot;>">
+                    <span class="sk-zone sk-h sk-h--2" data-tag="headings" data-label="<h2>" data-div="<div>">Rutas</span>
+                    <div class="sk-zone sk-figure-zone" data-tag="figure" data-label="<figure>" data-div="<div class=&quot;img&quot;>">
+                      <span class="sk-img" aria-hidden="true"></span>
+                      <span class="sk-caption">figcaption: Luces del Centro · 10 km</span>
+                    </div>
+                  </div>
+
+                  <div class="sk-zone sk-form" data-tag="form" data-label="<form>" data-div="<div class=&quot;form&quot;>">
+                    <span class="sk-zone sk-h sk-h--2" data-tag="headings" data-label="<h2>" data-div="<div>">Inscríbete</span>
+                    <span class="sk-input"></span><span class="sk-input"></span>
+                    <span class="sk-zone sk-btn" data-tag="button" data-label="<button>" data-div="<div onclick>">Enviar</span>
+                  </div>
+                </div>
+
+                <div class="sk-zone sk-footer" data-tag="footer" data-label="<footer>" data-div="<div class=&quot;footer&quot;>">
+                  <span class="sk-line sk-line--short"></span><span class="sk-link"></span><span class="sk-link"></span>
+                </div>
+              </div>
+              <figcaption class="muted small">Wireframe de una landing tipo «Rueda Nocturna». Lo resaltado corresponde a la etiqueta elegida.</figcaption>
+            </figure>
+
+            <!-- Panel de detalle: lo rellena semantic.js. Sin aria-live: se repinta al
+                 pasar el cursor y saturaría al lector; avisamos solo al hacer clic. -->
+            <div class="panel sk-detail" id="sk-detail"></div>
+          </div>
+
+          <!-- Mapa de encabezados (se muestra con el interruptor) -->
+          <div class="sk-outline" id="sk-outline" hidden></div>
+        </div>
+
+        <!-- ---------- 1.2 Formularios accesibles ---------- -->
+        <div id="sk-formulario" class="topic">
+          <div class="topic__title">
+            <h3>Formularios accesibles</h3>
+            <label class="review-check"><input type="checkbox" data-review="m1-form"> Repasado</label>
+          </div>
+          <p class="topic__lead">
+            El formulario de inscripción de la landing, bien hecho. Envíalo vacío para ver los errores:
+            cada mensaje está conectado a su campo con <code>aria-describedby</code>.
+          </p>
+
+          <div class="split">
+            <div class="example" data-example data-code-title="Formulario accesible">
+              <div class="example__head"><p class="example__title">Vista previa (funciona)</p></div>
+              <div class="example__preview sk-form-preview">
+                <form class="demo-form" id="demo-form" novalidate>
+                  <div class="form-field">
+                    <label for="f-nombre">Nombre completo</label>
+                    <input id="f-nombre" name="nombre" type="text" autocomplete="name" minlength="3" required aria-describedby="f-nombre-error">
+                    <p class="form-field__error" id="f-nombre-error"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="f-email">Correo electrónico</label>
+                    <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-error">
+                    <p class="form-field__error" id="f-email-error"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="f-tel">Celular</label>
+                    <input id="f-tel" name="telefono" type="tel" inputmode="numeric" pattern="3[0-9]{9}" required aria-describedby="f-tel-hint f-tel-error">
+                    <p class="form-field__hint" id="f-tel-hint">10 dígitos, empieza por 3.</p>
+                    <p class="form-field__error" id="f-tel-error"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="f-ruta">Ruta</label>
+                    <select id="f-ruta" name="ruta" required aria-describedby="f-ruta-error">
+                      <option value="">Elige una ruta</option>
+                      <option>Luces del Centro</option>
+                      <option>Miradores de la Ciudad</option>
+                      <option>Luna en Las Palmas</option>
+                    </select>
+                    <p class="form-field__error" id="f-ruta-error"></p>
+                  </div>
+
+                  <!-- Grupo de radios: <fieldset> agrupa y <legend> es la "pregunta" -->
+                  <fieldset class="form-field" aria-describedby="f-nivel-error">
+                    <legend>Nivel de experiencia</legend>
+                    <label class="form-choice"><input type="radio" name="nivel" value="principiante" required> Principiante</label>
+                    <label class="form-choice"><input type="radio" name="nivel" value="intermedio"> Intermedio</label>
+                    <label class="form-choice"><input type="radio" name="nivel" value="avanzado"> Avanzado</label>
+                    <p class="form-field__error" id="f-nivel-error"></p>
+                  </fieldset>
+
+                  <div class="form-field">
+                    <label class="form-choice"><input id="f-terminos" type="checkbox" name="terminos" required aria-describedby="f-terminos-error"> Acepto los términos y condiciones</label>
+                    <p class="form-field__error" id="f-terminos-error"></p>
+                  </div>
+
+                  <button class="demo-form__submit" type="submit">Enviar inscripción</button>
+                  <p class="demo-form__status" id="demo-form-status" role="status"></p>
+                </form>
+              </div>
+            </div>
+
+            <div>
+              <div class="callout callout--exam">
+                <p class="callout__title">Pregunta de examen</p>
+                <p><strong>¿Por qué cada input necesita un <code>&lt;label&gt;</code>?</strong> Le da nombre accesible
+                  (el lector dice «Correo electrónico, campo de edición») y al hacer clic en el texto se enfoca el campo.
+                  Se conecta con <code>for</code> = <code>id</code>, o envolviendo el input.</p>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Errores comunes</p>
+                <ul>
+                  <li>Usar <code>placeholder</code> en lugar de <code>label</code>: desaparece al escribir y tiene poco contraste.</li>
+                  <li>Radios sin <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code>: el lector lee «Sí» sin saber la pregunta.</li>
+                  <li>Olvidar <code>type</code> en el botón: dentro de un form, un <code>&lt;button&gt;</code> es <code>type="submit"</code> por defecto.</li>
+                  <li>Dar <code>name</code> distinto a cada radio del grupo: entonces se pueden marcar todos.</li>
+                  <li><code>type="number"</code> para teléfonos: usa <code>type="tel"</code> (no suma, no quita ceros).</li>
+                </ul>
+              </div>
+              <div class="callout callout--tip">
+                <p class="callout__title">Tip</p>
+                <p><code>novalidate</code> desactiva las burbujas nativas para mostrar mensajes propios, pero los atributos
+                  <code>required</code>, <code>minlength</code> y <code>pattern</code> siguen funcionando con
+                  <code>checkValidity()</code> en JS (mira <code>js/modules/semantic.js</code>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MÓDULO 2 ===================== -->
+<section id="css-lab" class="module" aria-labelledby="css-lab-title">
+        <header class="module__header">
+          <p class="module__eyebrow">Módulo 2</p>
+          <h2 id="css-lab-title">Laboratorio visual de CSS</h2>
+          <p class="module__intro">
+            Mueve los controles y mira el resultado y el código al mismo tiempo. Cada pestaña
+            cierra con un mini-reto: intenta resolverlo antes de abrir la solución.
+          </p>
+        </header>
+
+        <!-- Patrón de cada laboratorio (lo lee js/modules/css-lab.js):
+             <div class="lab" data-lab="nombre">
+               controles con data-prop="propiedad"  → valores de entrada
+               <output data-out="propiedad">        → muestra el valor
+               <div data-code-out>                  → aquí se pinta el código generado -->
+        <div class="tabs" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Temas de CSS">
+            <button class="tabs__tab" role="tab" type="button" id="labt-box" aria-controls="lab-box" aria-selected="true">Box Model</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-flex" aria-controls="lab-flex">Flexbox</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-grid" aria-controls="lab-grid">Grid</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-pos" aria-controls="lab-pos">Position</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-spec" aria-controls="lab-spec">Especificidad</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-mq" aria-controls="lab-mq">Media Queries</button>
+            <button class="tabs__tab" role="tab" type="button" id="labt-units" aria-controls="lab-units">Unidades e imágenes</button>
+          </div>
+
+          <!-- ============ BOX MODEL ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-box" aria-labelledby="labt-box" tabindex="0">
+            <div class="lab" data-lab="box">
+              <div class="lab-head">
+                <p class="lab-lead">Todo elemento es una caja: <strong>contenido + padding + border + margin</strong>. <code>box-sizing</code> decide si <code>width</code> mide solo el contenido o también padding y borde.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-box"> Repasado</label>
+              </div>
+              <div class="controls">
+                <label class="control"><span class="control__label">width <output class="control__value" data-out="width">220px</output></span><input type="range" min="120" max="320" value="220" data-prop="width"></label>
+                <label class="control"><span class="control__label">padding <output class="control__value" data-out="padding">20px</output></span><input type="range" min="0" max="40" value="20" data-prop="padding"></label>
+                <label class="control"><span class="control__label">border <output class="control__value" data-out="border">6px</output></span><input type="range" min="0" max="20" value="6" data-prop="border"></label>
+                <label class="control"><span class="control__label">margin <output class="control__value" data-out="margin">16px</output></span><input type="range" min="0" max="40" value="16" data-prop="margin"></label>
+                <label class="control"><span class="control__label">box-sizing</span>
+                  <select data-prop="sizing"><option>content-box</option><option selected>border-box</option></select></label>
+              </div>
+              <div class="lab-stage lab-stage--center">
+                <div class="bm-margin" id="bm-margin"><div class="bm-box" id="bm-box"><div class="bm-content" id="bm-content">contenido</div></div></div>
+              </div>
+              <ul class="bm-legend" aria-label="Leyenda">
+                <li><span class="bm-swatch bm-swatch--margin"></span> margin</li>
+                <li><span class="bm-swatch bm-swatch--border"></span> border</li>
+                <li><span class="bm-swatch bm-swatch--padding"></span> padding</li>
+                <li><span class="bm-swatch bm-swatch--content"></span> contenido</li>
+              </ul>
+              <p class="lab-math" id="bm-math"></p>
+              <div data-code-out></div>
+              <div class="callout callout--error">
+                <p class="callout__title">Error común</p>
+                <p>Con <code>content-box</code> (el valor por defecto), una caja de <code>width: 100%</code> con padding se desborda de su padre. Por eso casi todos los proyectos empiezan con <code>*, *::before, *::after { box-sizing: border-box; }</code>.</p>
+              </div>
+              <div class="callout callout--exam">
+                <p class="callout__title">Pregunta de examen</p>
+                <p><strong>Colapso de márgenes:</strong> dos márgenes verticales que se tocan (bloque arriba con <code>margin-bottom: 20px</code> y abajo con <code>margin-top: 30px</code>) no suman 50px: queda el mayor, 30px. No pasa con márgenes horizontales ni dentro de flex/grid.</p>
+              </div>
+              <div class="challenge">
+                <h4 class="challenge__title">Mini-reto</h4>
+                <ol>
+                  <li>Crea una tarjeta que mida <strong>exactamente 300px</strong> de ancho total.</li>
+                  <li>Debe tener 24px de padding y un borde de 2px.</li>
+                  <li>Céntrala horizontalmente en su contenedor.</li>
+                </ol>
+                <details><summary>Ver solución</summary>
+                  <script type="text/plain" data-code="css">
+                    .tarjeta {
+                      box-sizing: border-box; /* el padding y el borde quedan DENTRO de los 300px */
+                      width: 300px;
+                      padding: 24px;
+                      border: 2px solid #38bdf8;
+                      margin: 0 auto;         /* auto a izquierda y derecha = centrado */
+                    }
+                  </script>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ FLEXBOX ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-flex" aria-labelledby="labt-flex" tabindex="0" hidden>
+            <div class="lab" data-lab="flex">
+              <div class="lab-head">
+                <p class="lab-lead">Flexbox reparte espacio en <strong>una dirección</strong>. <code>justify-content</code> trabaja sobre el eje principal; <code>align-items</code> sobre el eje cruzado. Haz clic en un ítem para editarlo.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-flex"> Repasado</label>
+              </div>
+              <div class="controls">
+                <label class="control"><span class="control__label">flex-direction</span>
+                  <select data-prop="direction"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></label>
+                <label class="control"><span class="control__label">justify-content</span>
+                  <select data-prop="justify"><option>flex-start</option><option>center</option><option>flex-end</option><option selected>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
+                <label class="control"><span class="control__label">align-items</span>
+                  <select data-prop="align"><option>stretch</option><option>flex-start</option><option selected>center</option><option>flex-end</option><option>baseline</option></select></label>
+                <label class="control"><span class="control__label">flex-wrap</span>
+                  <select data-prop="wrap"><option>nowrap</option><option>wrap</option></select></label>
+                <label class="control"><span class="control__label">gap <output class="control__value" data-out="gap">12px</output></span><input type="range" min="0" max="40" value="12" data-prop="gap"></label>
+                <label class="control"><span class="control__label">ítems <output class="control__value" data-out="count">4</output></span><input type="range" min="1" max="8" value="4" data-prop="count"></label>
+              </div>
+              <div class="controls lab-item-controls">
+                <p class="lab-item-title">Ítem seleccionado: <strong id="fx-selected">ninguno</strong></p>
+                <label class="control"><span class="control__label">flex-grow <output class="control__value" data-out="grow">0</output></span><input type="range" min="0" max="3" value="0" data-prop="grow"></label>
+                <label class="control"><span class="control__label">order <output class="control__value" data-out="order">0</output></span><input type="range" min="-2" max="3" value="0" data-prop="order"></label>
+                <label class="control"><span class="control__label">align-self</span>
+                  <select data-prop="self"><option>auto</option><option>flex-start</option><option>center</option><option>flex-end</option><option>stretch</option></select></label>
+              </div>
+              <p class="lab-axis" id="fx-axis"></p>
+              <div class="lab-stage">
+                <div class="fx-container" id="fx-container"></div>
+              </div>
+              <div data-code-out></div>
+              <div class="callout callout--tip">
+                <p class="callout__title">Tip</p>
+                <p>Centrar cualquier cosa en 3 líneas: <code>display: flex; justify-content: center; align-items: center;</code> (el padre necesita altura para centrar en vertical).</p>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Error común</p>
+                <p>Con <code>flex-direction: column</code> los ejes se intercambian: ahora <code>justify-content</code> es vertical y <code>align-items</code> horizontal. Y <code>order</code> o <code>row-reverse</code> cambian solo el orden VISUAL: el teclado y el lector siguen el orden del HTML.</p>
+              </div>
+              <div class="challenge">
+                <h4 class="challenge__title">Mini-reto · Navbar</h4>
+                <ol>
+                  <li>Logo a la izquierda y enlaces a la derecha, centrados en vertical.</li>
+                  <li>16px de separación entre enlaces.</li>
+                  <li>Si no caben, que bajen de línea.</li>
+                </ol>
+                <details><summary>Ver solución</summary>
+                  <script type="text/plain" data-code="css">
+                    .navbar {
+                      display: flex;
+                      justify-content: space-between; /* logo ← → enlaces */
+                      align-items: center;
+                      flex-wrap: wrap;
+                      gap: 16px;
+                    }
+                    .navbar ul {
+                      display: flex;
+                      gap: 16px;
+                      list-style: none;
+                    }
+                    /* Alternativa: .logo { margin-right: auto; } empuja lo demás a la derecha */
+                  </script>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ GRID ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-grid" aria-labelledby="labt-grid" tabindex="0" hidden>
+            <div class="lab" data-lab="grid">
+              <div class="lab-head">
+                <p class="lab-lead">Grid organiza en <strong>dos dimensiones</strong> (filas y columnas). <code>fr</code> = una fracción del espacio libre. Haz clic en un ítem para que ocupe varias celdas.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-grid"> Repasado</label>
+              </div>
+              <div class="controls">
+                <label class="control"><span class="control__label">grid-template-columns</span>
+                  <select data-prop="columns">
+                    <option>repeat(3, 1fr)</option>
+                    <option>200px 1fr</option>
+                    <option>1fr 2fr 1fr</option>
+                    <option>repeat(auto-fit, minmax(120px, 1fr))</option>
+                    <option>repeat(4, 100px)</option>
+                  </select></label>
+                <label class="control"><span class="control__label">gap <output class="control__value" data-out="gap">12px</output></span><input type="range" min="0" max="40" value="12" data-prop="gap"></label>
+                <label class="control"><span class="control__label">ítems <output class="control__value" data-out="count">6</output></span><input type="range" min="1" max="12" value="6" data-prop="count"></label>
+                <label class="control"><span class="control__label">ítem: grid-column span <output class="control__value" data-out="colspan">1</output></span><input type="range" min="1" max="3" value="1" data-prop="colspan"></label>
+                <label class="control"><span class="control__label">ítem: grid-row span <output class="control__value" data-out="rowspan">1</output></span><input type="range" min="1" max="3" value="1" data-prop="rowspan"></label>
+              </div>
+              <p class="lab-axis">Ítem seleccionado: <strong id="gd-selected">1</strong></p>
+              <div class="lab-stage">
+                <div class="gd-container" id="gd-container"></div>
+              </div>
+              <div data-code-out></div>
+
+              <h4 class="lab-subtitle">Layout de página con <code>grid-template-areas</code></h4>
+              <div class="toolbar">
+                <label class="switch"><input type="checkbox" id="gd-areas-desktop" checked> Vista escritorio</label>
+              </div>
+              <div class="lab-stage">
+                <div class="gd-areas" id="gd-areas">
+                  <div class="gd-areas__item" style="grid-area: header">header</div>
+                  <div class="gd-areas__item" style="grid-area: sidebar">aside</div>
+                  <div class="gd-areas__item" style="grid-area: main">main</div>
+                  <div class="gd-areas__item" style="grid-area: footer">footer</div>
+                </div>
+              </div>
+              <div data-code-out="areas"></div>
+              <div class="callout callout--exam">
+                <p class="callout__title">Pregunta de examen</p>
+                <p><strong>¿Flexbox o Grid?</strong> Flexbox para una dimensión (una fila de botones, una navbar). Grid para dos dimensiones (galerías, layouts de página). Se combinan: un grid de tarjetas donde cada tarjeta usa flex por dentro.</p>
+              </div>
+              <div class="callout callout--tip">
+                <p class="callout__title">Tip</p>
+                <p><code>repeat(auto-fit, minmax(250px, 1fr))</code> crea una galería responsive SIN media queries. Y <code>grid-column: 1 / -1</code> hace que un elemento ocupe toda la fila.</p>
+              </div>
+              <div class="challenge">
+                <h4 class="challenge__title">Mini-reto · Galería</h4>
+                <ol>
+                  <li>Galería de tarjetas de mínimo 220px que se acomoden solas.</li>
+                  <li>20px de separación.</li>
+                  <li>La primera tarjeta, destacada, ocupa 2 columnas.</li>
+                </ol>
+                <details><summary>Ver solución</summary>
+                  <script type="text/plain" data-code="css">
+                    .galeria {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                      gap: 20px;
+                    }
+                    .galeria .destacada {
+                      grid-column: span 2;
+                    }
+                  </script>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ POSITION ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-pos" aria-labelledby="labt-pos" tabindex="0" hidden>
+            <div class="lab" data-lab="pos">
+              <div class="lab-head">
+                <p class="lab-lead"><code>position</code> decide <strong>respecto a qué</strong> se colocan <code>top</code>, <code>left</code>… y si el elemento sigue ocupando su hueco. Haz scroll dentro del escenario.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-position"> Repasado</label>
+              </div>
+              <div class="controls">
+                <label class="control"><span class="control__label">position</span>
+                  <select data-prop="position"><option>static</option><option selected>relative</option><option>absolute</option><option>fixed</option><option>sticky</option></select></label>
+                <label class="control"><span class="control__label">top <output class="control__value" data-out="top">20px</output></span><input type="range" min="0" max="80" value="20" data-prop="top"></label>
+                <label class="control"><span class="control__label">left <output class="control__value" data-out="left">40px</output></span><input type="range" min="0" max="160" value="40" data-prop="left"></label>
+                <label class="switch"><input type="checkbox" data-prop="parentRelative"> Padre con position: relative</label>
+              </div>
+              <p class="lab-explain" id="pos-explain"></p>
+              <!-- Escenario: "ventana" (con transform, simula el viewport para fixed)
+                   > "documento" (hace scroll) > "padre" > hueco > caja -->
+              <div class="pos-frame" id="pos-frame" data-name="ventana (viewport)">
+                <div class="pos-scroll" id="pos-scroll" data-name="documento">
+                  <p class="pos-text">Párrafo antes del padre. Haz scroll hacia abajo para probar sticky y fixed.</p>
+                  <div class="pos-parent" id="pos-parent" data-name="padre">
+                    <p class="pos-text">Texto del padre antes de la caja.</p>
+                    <div class="pos-slot" id="pos-slot">
+                      <div class="pos-target" id="pos-target">caja</div>
+                    </div>
+                    <p class="pos-text">Texto después de la caja. Fíjate en si este texto sube a ocupar el hueco.</p>
+                    <p class="pos-text">Más contenido del padre…</p>
+                    <p class="pos-text">…y más contenido para poder hacer scroll.</p>
+                    <p class="pos-text">Sticky se queda pegado mientras su padre siga visible.</p>
+                  </div>
+                  <p class="pos-text">Contenido fuera del padre.</p>
+                  <p class="pos-text">Final del documento.</p>
+                </div>
+              </div>
+              <div data-code-out></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Valor</th><th scope="col">¿Ocupa su hueco?</th><th scope="col">Se coloca respecto a…</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>static</code></th><td>Sí</td><td>No se mueve (ignora top/left)</td></tr>
+                    <tr><th scope="row"><code>relative</code></th><td>Sí</td><td>Su posición original</td></tr>
+                    <tr><th scope="row"><code>absolute</code></th><td>No</td><td>El ancestro posicionado más cercano</td></tr>
+                    <tr><th scope="row"><code>fixed</code></th><td>No</td><td>La ventana (viewport)</td></tr>
+                    <tr><th scope="row"><code>sticky</code></th><td>Sí</td><td>Relative hasta llegar a top, luego se pega al scroll</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Errores comunes</p>
+                <ul>
+                  <li><code>absolute</code> sin un padre con <code>position: relative</code>: la caja «se escapa» a la esquina de la página.</li>
+                  <li><code>sticky</code> que no se pega: le falta <code>top</code>, o un ancestro tiene <code>overflow: hidden</code>, o su padre es tan alto como él.</li>
+                  <li><code>fixed</code> que no queda fijo: un ancestro con <code>transform</code> o <code>filter</code> le cambia la referencia (es justo el truco de esta demo).</li>
+                </ul>
+              </div>
+              <div class="challenge">
+                <h4 class="challenge__title">Mini-reto · Badge «Más elegido»</h4>
+                <ol>
+                  <li>Pon una etiqueta en la esquina superior derecha de una tarjeta de plan.</li>
+                  <li>La etiqueta no debe empujar el contenido de la tarjeta.</li>
+                </ol>
+                <details><summary>Ver solución</summary>
+                  <script type="text/plain" data-code="css">
+                    .plan-card {
+                      position: relative;   /* la tarjeta es la referencia */
+                    }
+                    .plan-card .badge {
+                      position: absolute;   /* sale del flujo: no empuja nada */
+                      top: 12px;
+                      right: 12px;
+                    }
+                  </script>
+                </details>
+              </div>
+            </div>
+          </div>
+
+<!-- ============ ESPECIFICIDAD ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-spec" aria-labelledby="labt-spec" tabindex="0" hidden>
+            <div class="lab" data-lab="spec">
+              <div class="lab-head">
+                <p class="lab-lead">Cuando dos reglas pelean por la misma propiedad, gana la de mayor <strong>especificidad</strong>, calculada como <strong>(IDs, clases, etiquetas)</strong>. Si empatan, gana la que esté <strong>más abajo</strong> en el CSS.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-spec"> Repasado</label>
+              </div>
+              <div class="split">
+                <div class="stack">
+                  <script type="text/plain" data-code="html" data-title="HTML del escenario">
+                    <div id="app">
+                      <ul class="menu">
+                        <li class="menu__item activo">
+                          <a class="link" href="#">Enlace</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </script>
+                  <div class="spec-stage" id="spec-stage">
+                    <div id="app">
+                      <ul class="menu">
+                        <li class="menu__item activo"><a class="link" id="spec-target" href="#spec-stage">Enlace</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="stack">
+                  <label class="control"><span class="control__label">Regla A (azul)</span>
+                    <input class="text-input text-input--mono spec-input spec-input--a" type="text" value="#app a" data-prop="a" spellcheck="false"></label>
+                  <label class="switch"><input type="checkbox" data-prop="importantA"> !important en A</label>
+                  <label class="control"><span class="control__label">Regla B (rosa) — va DESPUÉS en el CSS</span>
+                    <input class="text-input text-input--mono spec-input spec-input--b" type="text" value=".menu .activo .link" data-prop="b" spellcheck="false"></label>
+                  <label class="switch"><input type="checkbox" data-prop="importantB"> !important en B</label>
+                  <label class="switch"><input type="checkbox" data-prop="inline"> style="color: ámbar" en el enlace</label>
+                  <div class="spec-result" id="spec-result" aria-live="polite"></div>
+                </div>
+              </div>
+              <p class="lab-axis">Prueba estos duelos:</p>
+              <div class="chip-group" id="spec-presets"></div>
+              <div class="table-wrap lab-table">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Selector</th><th scope="col">Cuenta como</th><th scope="col">Ejemplo</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Estilo inline</th><td>Gana a cualquier selector</td><td><code>style="color: red"</code></td></tr>
+                    <tr><th scope="row">ID</th><td>(1, 0, 0)</td><td><code>#app</code></td></tr>
+                    <tr><th scope="row">Clase, atributo, pseudo-clase</th><td>(0, 1, 0)</td><td><code>.link</code> <code>[type="text"]</code> <code>:hover</code></td></tr>
+                    <tr><th scope="row">Etiqueta, pseudo-elemento</th><td>(0, 0, 1)</td><td><code>a</code> <code>::before</code></td></tr>
+                    <tr><th scope="row">Universal, combinadores, <code>:where()</code></th><td>(0, 0, 0)</td><td><code>*</code> <code>&gt;</code> <code>+</code> <code>:where(.x)</code></td></tr>
+                    <tr><th scope="row"><code>:is()</code> <code>:not()</code> <code>:has()</code></th><td>La de su argumento más específico</td><td><code>:not(#x)</code> = (1, 0, 0)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Error común</p>
+                <p>Resolver todo con <code>!important</code>. Rompe la cascada y obliga a usar más <code>!important</code> para sobrescribir. Mejor bajar la especificidad (usar clases y evitar IDs en CSS).</p>
+              </div>
+              <div class="callout callout--exam">
+                <p class="callout__title">Pregunta de examen</p>
+                <p>¿Gana <code>.a.b.c.d.e.f.g.h.i.j.k</code> (11 clases) a <code>#x</code>? <strong>No</strong>: las columnas no se «desbordan». Un ID gana a cualquier número de clases.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ MEDIA QUERIES ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-mq" aria-labelledby="labt-mq" tabindex="0" hidden>
+            <div class="lab" data-lab="mq">
+              <div class="lab-head">
+                <p class="lab-lead">Las media queries aplican CSS según el ancho del <strong>viewport</strong>. Esta mini-página vive en un <code>&lt;iframe&gt;</code>: cambia su ancho y mira cómo reacciona.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-mq"> Repasado</label>
+              </div>
+              <div class="controls">
+                <label class="control"><span class="control__label">ancho del viewport <output class="control__value" data-out="width">900px</output></span><input type="range" min="320" max="1280" step="10" value="900" data-prop="width"></label>
+                <label class="control"><span class="control__label">estrategia</span>
+                  <select data-prop="strategy"><option value="mobile">mobile-first (min-width)</option><option value="desktop">desktop-first (max-width)</option></select></label>
+                <div class="control"><span class="control__label">dispositivos</span>
+                  <div class="chip-group" id="mq-presets">
+                    <button type="button" class="chip" data-width="360">Móvil</button>
+                    <button type="button" class="chip" data-width="768">Tablet</button>
+                    <button type="button" class="chip" data-width="1280">Laptop</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bp-ruler" id="mq-ruler"></div>
+              <div class="viewport">
+                <iframe class="viewport__frame" id="mq-frame" title="Mini-página responsive de ejemplo" width="900"></iframe>
+              </div>
+              <div data-code-out></div>
+              <div class="callout callout--tip">
+                <p class="callout__title">Tip · mobile-first</p>
+                <p>Escribe primero el CSS del móvil (sin media query) y AÑADE cambios con <code>min-width</code> a medida que hay más espacio. El CSS móvil queda más simple y es el mismo enfoque de Tailwind (<code>md:</code> = desde 768px hacia arriba).</p>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Errores comunes</p>
+                <ul>
+                  <li>Olvidar <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>: el móvil simula 980px y tus media queries nunca se activan.</li>
+                  <li>Mezclar <code>min-width</code> y <code>max-width</code> sin orden: reglas que se pisan en los límites (¿768px es tablet o móvil?).</li>
+                  <li>Probar solo achicando la ventana: usa el modo dispositivo de DevTools (Ctrl+Shift+M).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ UNIDADES E IMÁGENES ============ -->
+          <div class="tabs__panel" role="tabpanel" id="lab-units" aria-labelledby="labt-units" tabindex="0" hidden>
+            <div class="lab" data-lab="units">
+              <div class="lab-head">
+                <p class="lab-lead"><code>display</code>, unidades relativas e imágenes que se adaptan a su caja: lo básico que aparece en todos los retos de maquetación.</p>
+                <label class="review-check"><input type="checkbox" data-review="m2-units"> Repasado</label>
+              </div>
+
+              <h4 class="lab-subtitle">1 · display: block, inline, inline-block</h4>
+              <div class="controls">
+                <label class="control"><span class="control__label">display de las cajas</span>
+                  <select data-prop="display"><option>block</option><option selected>inline</option><option>inline-block</option></select></label>
+              </div>
+              <div class="lab-stage">
+                <p class="dp-text">Texto antes <span class="dp-item" data-display-item>caja 1</span><span class="dp-item" data-display-item>caja 2</span> texto después. Todas tienen <code>width: 110px; height: 50px; margin: 10px</code>.</p>
+              </div>
+              <p class="lab-explain" id="dp-explain"></p>
+              <div data-code-out="display"></div>
+
+              <h4 class="lab-subtitle">2 · em vs rem</h4>
+              <div class="controls">
+                <label class="control"><span class="control__label">font-size del padre <output class="control__value" data-out="parentSize">20px</output></span><input type="range" min="12" max="28" value="20" data-prop="parentSize"></label>
+              </div>
+              <div class="lab-stage un-stage" id="un-parent">
+                <div class="un-box un-box--em">1.5em → <output id="un-em-out"></output></div>
+                <div class="un-box un-box--rem">1.5rem → <output id="un-rem-out"></output></div>
+              </div>
+              <p class="lab-explain"><code>em</code> se multiplica por el font-size del <strong>padre</strong> (y se acumula si anidas). <code>rem</code> usa el del <strong>&lt;html&gt;</strong> (16px por defecto): siempre igual, predecible.</p>
+              <div class="table-wrap lab-table">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Unidad</th><th scope="col">Relativa a…</th><th scope="col">Úsala para</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>px</code></th><td>Absoluta</td><td>Bordes, sombras finas</td></tr>
+                    <tr><th scope="row"><code>rem</code></th><td>font-size del &lt;html&gt;</td><td>Tipografía, espaciados (respeta el zoom del usuario)</td></tr>
+                    <tr><th scope="row"><code>em</code></th><td>font-size del elemento/padre</td><td>Padding de botones que escala con su texto</td></tr>
+                    <tr><th scope="row"><code>%</code></th><td>El tamaño del padre</td><td>Anchos fluidos</td></tr>
+                    <tr><th scope="row"><code>vw</code> / <code>vh</code></th><td>1% del ancho/alto del viewport</td><td>Secciones a pantalla completa</td></tr>
+                    <tr><th scope="row"><code>dvh</code></th><td>Alto visible real (móviles)</td><td><code>min-height: 100dvh</code> sin saltos por la barra del navegador</td></tr>
+                    <tr><th scope="row"><code>fr</code></th><td>Fracción del espacio libre (solo grid)</td><td>Columnas</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout callout--error">
+                <p class="callout__title">Error común</p>
+                <p><code>calc(100vh-64px)</code> no funciona: <code>+</code> y <code>-</code> necesitan espacios → <code>calc(100vh - 64px)</code>.</p>
+              </div>
+
+              <h4 class="lab-subtitle">3 · object-fit y aspect-ratio</h4>
+              <div class="controls">
+                <label class="control"><span class="control__label">object-fit</span>
+                  <select data-prop="fit"><option>fill</option><option>contain</option><option selected>cover</option><option>none</option><option>scale-down</option></select></label>
+                <label class="control"><span class="control__label">object-position</span>
+                  <select data-prop="fitPos"><option>center</option><option>top</option><option>left</option><option>right bottom</option></select></label>
+                <label class="control"><span class="control__label">aspect-ratio</span>
+                  <select data-prop="ratio"><option>16 / 10</option><option>1 / 1</option><option>4 / 3</option><option>3 / 4</option></select></label>
+              </div>
+              <div class="lab-stage lab-stage--center">
+                <figure class="of-card">
+                  <img class="of-img" id="of-img" src="assets/img/ruta-nocturna.svg" alt="Ilustración de una ruta nocturna con luna y montañas" width="800" height="400">
+                  <figcaption class="of-caption">La imagen original mide 800 × 400</figcaption>
+                </figure>
+              </div>
+              <div data-code-out="fit"></div>
+              <div class="callout callout--tip">
+                <p class="callout__title">Tip</p>
+                <p><code>object-fit: cover</code> es para <code>&lt;img&gt;</code>; su gemelo para fondos es <code>background-size: cover</code>. Usa <code>&lt;img&gt;</code> (con alt) si la imagen es contenido, y <code>background-image</code> si es decoración.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MÓDULO 3 ===================== -->
+<section id="tailwind" class="module" aria-labelledby="tailwind-title">
+        <header class="module__header">
+          <p class="module__eyebrow">Módulo 3</p>
+          <h2 id="tailwind-title">Tailwind CSS vs CSS puro</h2>
+          <p class="module__intro">
+            Tailwind es <strong>utility-first</strong>: en lugar de inventar <code>.tarjeta</code> y escribir su CSS,
+            combinas clases pequeñas en el HTML, y cada una equivale a una o pocas declaraciones CSS.
+            Si sabes CSS, sabes Tailwind: solo cambia el «idioma».
+          </p>
+        </header>
+
+        <div class="topic">
+          <h3 class="topic__title">Instalación y diferencias v3 / v4</h3>
+          <div class="split">
+            <div>
+              <!-- Este bloque lo crea tailwind.js: un </script> dentro de un
+                   <script type="text/plain"> lo cerraría antes de tiempo -->
+              <div id="tw-cdn-code"></div>
+              <script type="text/plain" data-code="css" data-title="v4 con Vite o CLI (proyecto real)">
+                /* Tu CSS principal */
+                @import "tailwindcss";
+
+                /* Personalizar el tema: en v4 se hace en CSS */
+                @theme {
+                  --color-marca: #38bdf8;  /* crea bg-marca, text-marca, border-marca... */
+                  --font-display: "Poppins", sans-serif;
+                }
+              </script>
+            </div>
+            <div class="callout callout--exam">
+              <p class="callout__title">v3 vs v4: lo que suelen preguntar</p>
+              <ul>
+                <li>v3 se configuraba en <code>tailwind.config.js</code>; v4 en el CSS con <code>@theme</code>.</li>
+                <li>v3: <code>@tailwind base; @tailwind components; @tailwind utilities;</code> → v4: <code>@import "tailwindcss";</code></li>
+                <li>Renombres: <code>bg-gradient-to-r</code> → <code>bg-linear-to-r</code>, <code>shadow-sm</code> → <code>shadow-xs</code>, <code>outline-none</code> → <code>outline-hidden</code>.</li>
+                <li>Opacidad: <code>bg-opacity-50</code> ya no existe → <code>bg-black/50</code>.</li>
+                <li>CDN v3: <code>cdn.tailwindcss.com</code>. Ninguno de los dos CDN es para producción.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- 3.1 Equivalencias ---------- -->
+        <div id="tw-tabla" class="topic">
+          <div class="topic__title">
+            <h3>Tabla de equivalencias</h3>
+            <label class="review-check"><input type="checkbox" data-review="m3-map"> Repasado</label>
+          </div>
+          <div class="toolbar">
+            <label class="tw-search">
+              <span class="visually-hidden">Buscar propiedad o clase</span>
+              <input class="text-input" type="search" id="tw-search" placeholder="Busca: justify, padding, md:, rounded…" autocomplete="off">
+            </label>
+            <div class="chip-group" id="tw-cats" role="group" aria-label="Filtrar por categoría"></div>
+          </div>
+          <p class="muted small" id="tw-count" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="data-table tw-table">
+              <thead><tr><th scope="col">CSS puro</th><th scope="col">Tailwind</th><th scope="col">Vista previa</th></tr></thead>
+              <!-- tw-scope: deshace nuestros estilos para que Tailwind se vea "puro" (ver modules.css) -->
+              <tbody id="tw-tbody" class="tw-scope"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ---------- 3.2 Playground ---------- -->
+        <div id="tw-playground" class="topic">
+          <div class="topic__title">
+            <h3>Playground responsive</h3>
+            <label class="review-check"><input type="checkbox" data-review="m3-playground"> Repasado</label>
+          </div>
+          <p class="topic__lead">Edita las clases del elemento raíz y cambia el ancho para ver los prefijos <code>sm:</code> <code>md:</code> <code>lg:</code> en acción. Todo corre dentro de un iframe con Tailwind propio.</p>
+          <div class="controls tw-play-controls">
+            <div class="control tw-play-classes">
+              <label class="control__label" for="tw-classes">class=""</label>
+              <textarea class="text-input text-input--mono tw-textarea" id="tw-classes" rows="2" spellcheck="false"></textarea>
+            </div>
+            <div class="control"><span class="control__label">componente</span>
+              <div class="chip-group" id="tw-presets"></div>
+            </div>
+            <label class="control"><span class="control__label">ancho <output class="control__value" id="tw-width-out">900px</output></span>
+              <input type="range" id="tw-width" min="320" max="1280" step="10" value="900"></label>
+          </div>
+          <div class="bp-ruler" id="tw-ruler"></div>
+          <div class="viewport">
+            <iframe class="viewport__frame" id="tw-frame" title="Vista previa del playground de Tailwind" width="900"></iframe>
+          </div>
+          <div id="tw-play-code"></div>
+          <div class="callout callout--tip">
+            <p class="callout__title">Cómo leer una clase responsive</p>
+            <p><code>md:grid-cols-3</code> = «a partir de <strong>768px</strong>, 3 columnas». Sin prefijo = todos los tamaños (móvil incluido).
+              Breakpoints: <code>sm</code> 640 · <code>md</code> 768 · <code>lg</code> 1024 · <code>xl</code> 1280 · <code>2xl</code> 1536.</p>
+          </div>
+        </div>
+
+        <!-- ---------- 3.3 Estados ---------- -->
+        <div id="tw-estados" class="topic">
+          <div class="topic__title">
+            <h3>Estados: hover, focus, group, peer…</h3>
+            <label class="review-check"><input type="checkbox" data-review="m3-states"> Repasado</label>
+          </div>
+          <p class="topic__lead">Un prefijo de estado equivale a una pseudo-clase de CSS. Interactúa con cada ejemplo.</p>
+          <div class="tw-states" id="tw-states"></div>
+        </div>
+
+        <!-- ---------- 3.4 Mismo componente ---------- -->
+        <div class="topic">
+          <h3 class="topic__title">El mismo componente, dos veces</h3>
+          <p class="topic__lead">Tarjeta «Más elegido» de la landing. Izquierda: clases propias + CSS. Derecha: solo utilidades de Tailwind.</p>
+          <div class="split">
+            <div class="example" data-example data-code-title="HTML (CSS puro)" id="tw-compare-css">
+              <div class="example__head"><p class="example__title">CSS puro</p></div>
+              <div class="example__preview">
+                <article class="plan-card">
+                  <span class="plan-card__badge">Más elegido</span>
+                  <h4 class="plan-card__title">Pareja</h4>
+                  <p class="plan-card__price">$99.000</p>
+                  <ul class="plan-card__list">
+                    <li>2 bicicletas</li>
+                    <li>Guía y casco</li>
+                  </ul>
+                  <a class="plan-card__cta" href="#tw-estados">Reservar</a>
+                </article>
+              </div>
+            </div>
+            <div class="example" data-example data-code-title="HTML (Tailwind)">
+              <div class="example__head"><p class="example__title">Tailwind</p></div>
+              <div class="example__preview tw-scope">
+                <article class="relative w-full max-w-xs rounded-2xl border border-sky-400 bg-slate-800 p-6 shadow-lg transition hover:-translate-y-1">
+                  <span class="absolute top-4 right-4 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-900">Más elegido</span>
+                  <h4 class="text-lg font-bold text-white">Pareja</h4>
+                  <p class="mt-2 text-3xl font-extrabold text-sky-400">$99.000</p>
+                  <ul class="mt-4 space-y-2 text-sm text-slate-300">
+                    <li>2 bicicletas</li>
+                    <li>Guía y casco</li>
+                  </ul>
+                  <a class="mt-6 flex justify-center rounded-lg bg-green-500 px-4 py-2 font-semibold text-green-950 hover:bg-green-400" href="#tw-estados">Reservar</a>
+                </article>
+              </div>
+            </div>
+          </div>
+          <div class="callout callout--error">
+            <p class="callout__title">Trampas típicas con Tailwind</p>
+            <ul>
+              <li>Pensar que <code>sm:</code> significa «móvil». Significa <strong>≥ 640px</strong>: el móvil es la clase SIN prefijo.</li>
+              <li>Construir clases con variables: <code>`bg-${color}-500`</code> no se genera, porque Tailwind busca clases <strong>completas</strong> en el código. Usa un objeto: <code>{ rojo: 'bg-red-500', azul: 'bg-sky-500' }</code>.</li>
+              <li>Valores arbitrarios con espacios: <code>w-[calc(100% - 2rem)]</code> falla; usa guiones bajos: <code>w-[calc(100%_-_2rem)]</code>.</li>
+              <li>Dos clases que pelean (<code>p-2 p-4</code>): no gana la última escrita en el HTML, sino la que esté después en el CSS generado. No las mezcles.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MÓDULO 4 ===================== -->
+<section id="iconos" class="module" aria-labelledby="iconos-title">
+        <header class="module__header">
+          <p class="module__eyebrow">Módulo 4</p>
+          <h2 id="iconos-title">Taller de iconos y componentes UI</h2>
+          <p class="module__intro">
+            Tres decisiones con cada icono: <strong>cómo cargarlo</strong> (SVG, librería o fuente),
+            <strong>cómo controlarlo</strong> (tamaño, color, alineación) y <strong>qué oye el lector de pantalla</strong>.
+          </p>
+        </header>
+
+        <!-- ---------- 4.1 Formas de integrarlos ---------- -->
+        <div id="ic-metodos" class="topic">
+          <div class="topic__title">
+            <h3>Formas de integrar iconos</h3>
+            <label class="review-check"><input type="checkbox" data-review="m4-methods"> Repasado</label>
+          </div>
+
+          <div class="tabs" data-tabs>
+            <div class="tabs__list" role="tablist" aria-label="Métodos para integrar iconos">
+              <button class="tabs__tab" role="tab" type="button" id="ict-svg" aria-controls="icp-svg" aria-selected="true">SVG inline</button>
+              <button class="tabs__tab" role="tab" type="button" id="ict-lucide" aria-controls="icp-lucide">Lucide</button>
+              <button class="tabs__tab" role="tab" type="button" id="ict-fa" aria-controls="icp-fa">Font Awesome</button>
+              <button class="tabs__tab" role="tab" type="button" id="ict-hero" aria-controls="icp-hero">Heroicons</button>
+              <button class="tabs__tab" role="tab" type="button" id="ict-img" aria-controls="icp-img">&lt;img src=".svg"&gt;</button>
+            </div>
+
+            <!-- SVG inline -->
+            <div class="tabs__panel" role="tabpanel" id="icp-svg" aria-labelledby="ict-svg" tabindex="0">
+              <div class="split">
+                <div>
+                  <p>Pegas el código del SVG directamente en el HTML. Cero peticiones extra y control total con CSS.</p>
+                  <ul>
+                    <li><code>viewBox="0 0 24 24"</code>: su sistema de coordenadas. Permite escalarlo a cualquier tamaño sin perder nitidez.</li>
+                    <li><code>stroke="currentColor"</code>: el trazo toma el <code>color</code> del texto del padre.</li>
+                    <li><code>aria-hidden="true"</code>: decorativo, el texto del botón ya lo explica.</li>
+                  </ul>
+                  <p class="ic-proscons"><span class="badge badge--ok">Pro</span> Sin dependencias; se puede animar y colorear por partes.</p>
+                  <p class="ic-proscons"><span class="badge badge--error">Contra</span> HTML más largo; repetir un icono = repetir código (se resuelve con <code>&lt;symbol&gt;</code> + <code>&lt;use&gt;</code>).</p>
+                </div>
+                <div class="example" data-example data-code-title="SVG inline">
+                  <div class="example__preview">
+                    <button class="ic-demo-btn" type="button">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                      </svg>
+                      Modo nocturno
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lucide -->
+            <div class="tabs__panel" role="tabpanel" id="icp-lucide" aria-labelledby="ict-lucide" tabindex="0" hidden>
+              <div class="split">
+                <div>
+                  <p>Librería de +1.500 iconos de trazo uniforme. Escribes <code>&lt;i data-lucide="nombre"&gt;</code> y su script lo <strong>reemplaza por un SVG</strong>.</p>
+                  <div data-setup="lucide"></div>
+                  <p class="ic-proscons"><span class="badge badge--ok">Pro</span> Es SVG: <code>currentColor</code>, <code>stroke-width</code>, nítido.</p>
+                  <p class="ic-proscons"><span class="badge badge--error">Contra</span> Depende de JS: si el script no carga, no se ve nada. Busca nombres en lucide.dev.</p>
+                </div>
+                <div class="example" data-example data-code-title="Lucide">
+                  <div class="example__preview ic-row">
+                    <i data-lucide="bike" aria-hidden="true"></i>
+                    <i data-lucide="map-pin" aria-hidden="true"></i>
+                    <i data-lucide="moon" aria-hidden="true"></i>
+                    <i data-lucide="calendar" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Font Awesome -->
+            <div class="tabs__panel" role="tabpanel" id="icp-fa" aria-labelledby="ict-fa" tabindex="0" hidden>
+              <div class="split">
+                <div>
+                  <p>Los iconos son una <strong>fuente tipográfica</strong>: se controlan igual que el texto, con <code>font-size</code> y <code>color</code>.</p>
+                  <div data-setup="fa"></div>
+                  <p class="ic-proscons"><span class="badge badge--ok">Pro</span> Muy conocido; incluye iconos de marcas (<code>fa-brands</code>) para redes sociales.</p>
+                  <p class="ic-proscons"><span class="badge badge--error">Contra</span> Descarga la fuente completa aunque uses 3 iconos. El <code>&lt;i&gt;</code> es convención, no semántica.</p>
+                </div>
+                <div class="example" data-example data-code-title="Font Awesome">
+                  <div class="example__preview ic-row ic-row--fa">
+                    <i class="fa-solid fa-bicycle" aria-hidden="true"></i>
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Heroicons -->
+            <div class="tabs__panel" role="tabpanel" id="icp-hero" aria-labelledby="ict-hero" tabindex="0" hidden>
+              <div class="split">
+                <div>
+                  <p>Del equipo de Tailwind. No hay CDN: <strong>copias el SVG</strong> desde heroicons.com (estilos outline, solid, mini y micro) y lo controlas con clases como <code>size-6 text-sky-400</code>.</p>
+                  <p class="ic-proscons"><span class="badge badge--ok">Pro</span> Cero dependencias, encaja perfecto con Tailwind.</p>
+                  <p class="ic-proscons"><span class="badge badge--error">Contra</span> Catálogo más pequeño (~300 iconos); copiar y pegar a mano.</p>
+                </div>
+                <div class="example" data-example data-code-title="Heroicons (outline)">
+                  <div class="example__preview ic-row">
+                    <svg class="size-8 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+                    </svg>
+                    <svg class="size-8 text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- img src svg -->
+            <div class="tabs__panel" role="tabpanel" id="icp-img" aria-labelledby="ict-img" tabindex="0" hidden>
+              <div class="split">
+                <div>
+                  <p>El SVG es un archivo aparte, como cualquier imagen. Simple y cacheable.</p>
+                  <p class="ic-proscons"><span class="badge badge--ok">Pro</span> HTML limpio; el navegador lo guarda en caché.</p>
+                  <p class="ic-proscons"><span class="badge badge--error">Contra</span> <strong>No puedes cambiar su color con CSS</strong>: <code>currentColor</code> no atraviesa un <code>&lt;img&gt;</code>. Necesita <code>alt</code> (vacío si es decorativo).</p>
+                </div>
+                <div class="example" data-example data-code-title="Imagen SVG">
+                  <div class="example__preview ic-row">
+                    <img src="assets/icons/bike.svg" alt="" width="40" height="40">
+                    <img src="assets/icons/phone.svg" alt="" width="40" height="40">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- 4.2 Tamaño, color y alineación ---------- -->
+        <div id="ic-control" class="topic">
+          <h3 class="topic__title">Tamaño, color y alineación</h3>
+          <div class="lab" data-lab="icons">
+            <div class="controls">
+              <label class="control"><span class="control__label">tamaño <output class="control__value" data-out="size">32px</output></span><input type="range" min="16" max="64" step="2" value="32" data-prop="size"></label>
+              <label class="control"><span class="control__label">color</span><input type="color" value="#38bdf8" data-prop="color"></label>
+              <label class="control"><span class="control__label">stroke-width <output class="control__value" data-out="stroke">2</output></span><input type="range" min="0.5" max="3" step="0.25" value="2" data-prop="stroke"></label>
+            </div>
+            <div class="lab-stage ic-tuner" id="ic-tuner">
+              <figure class="ic-tuner__cell">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <figcaption>SVG inline</figcaption>
+              </figure>
+              <figure class="ic-tuner__cell">
+                <i data-lucide="bike" aria-hidden="true"></i>
+                <figcaption>Lucide</figcaption>
+              </figure>
+              <figure class="ic-tuner__cell">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                <figcaption>Heroicons</figcaption>
+              </figure>
+              <figure class="ic-tuner__cell">
+                <i class="fa-solid fa-bicycle" aria-hidden="true"></i>
+                <figcaption>Font Awesome (sin stroke)</figcaption>
+              </figure>
+            </div>
+            <div class="split">
+              <div data-code-out></div>
+              <div data-code-out="tw"></div>
+            </div>
+          </div>
+
+          <h4 class="lab-subtitle">Alinear icono + texto</h4>
+          <div class="split">
+            <div class="example">
+              <div class="example__head"><p class="example__title">Mal: icono inline en la línea base</p></div>
+              <div class="example__preview">
+                <button class="ic-align ic-align--bad" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg> Reservar</button>
+              </div>
+            </div>
+            <div class="example">
+              <div class="example__head"><p class="example__title">Bien: inline-flex + align-items</p></div>
+              <div class="example__preview">
+                <button class="ic-align ic-align--good" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg> Reservar</button>
+              </div>
+            </div>
+          </div>
+          <script type="text/plain" data-code="css" data-title="La receta para icono + texto">
+            .boton {
+              display: inline-flex;   /* el botón sigue en línea, sus hijos en fila */
+              align-items: center;    /* centra icono y texto en vertical */
+              gap: 0.5rem;            /* separación sin márgenes */
+            }
+            .boton svg {
+              width: 1.25rem;
+              height: 1.25rem;
+              flex-shrink: 0;         /* que el icono no se aplaste si falta espacio */
+            }
+            /* En Tailwind: class="inline-flex items-center gap-2"  +  icono "size-5 shrink-0" */
+          </script>
+          <div class="callout callout--exam">
+            <p class="callout__title">Pregunta de examen</p>
+            <p><strong>¿Cómo cambio el color de un icono SVG con CSS?</strong> Si el SVG usa <code>fill="currentColor"</code> o <code>stroke="currentColor"</code>,
+              basta con poner <code>color</code> en el icono o en su padre. Si el color está escrito a mano (<code>fill="#000"</code>), hay que cambiarlo a <code>currentColor</code>.</p>
+          </div>
+        </div>
+
+        <!-- ---------- 4.3 Accesibilidad ---------- -->
+        <div id="ic-a11y" class="topic">
+          <div class="topic__title">
+            <h3>Accesibilidad: lo que oye el lector de pantalla</h3>
+            <label class="review-check"><input type="checkbox" data-review="m4-a11y"> Repasado</label>
+          </div>
+          <p class="topic__lead">Regla de oro: un icono es <strong>decorativo</strong> (hay texto al lado → <code>aria-hidden="true"</code>) o <strong>informativo</strong> (va solo → necesita un nombre: <code>aria-label</code>, texto oculto o <code>&lt;title&gt;</code>).</p>
+          <!-- Las tarjetas las genera icons.js -->
+          <div class="ic-cases" id="ic-cases"></div>
+        </div>
+
+        <!-- ---------- 4.4 Galería ---------- -->
+        <div id="ic-galeria" class="topic">
+          <div class="topic__title">
+            <h3>Componentes listos para copiar</h3>
+            <label class="review-check"><input type="checkbox" data-review="m4-gallery"> Repasado</label>
+          </div>
+          <div class="tabs" data-tabs>
+            <div class="tabs__list" role="tablist" aria-label="Versión de los componentes">
+              <button class="tabs__tab" role="tab" type="button" id="igt-css" aria-controls="igp-css" aria-selected="true">CSS puro</button>
+              <button class="tabs__tab" role="tab" type="button" id="igt-tw" aria-controls="igp-tw">Tailwind</button>
+            </div>
+            <div class="tabs__panel" role="tabpanel" id="igp-css" aria-labelledby="igt-css" tabindex="0">
+              <div id="ic-gallery-css-code"></div>
+              <div class="ic-gallery" id="ic-gallery-css"></div>
+            </div>
+            <div class="tabs__panel" role="tabpanel" id="igp-tw" aria-labelledby="igt-tw" tabindex="0" hidden>
+              <div class="ic-gallery" id="ic-gallery-tw"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MÓDULO 5 ===================== -->
+<section id="faq" class="module" aria-labelledby="faq-title">
+        <header class="module__header">
+          <p class="module__eyebrow">Módulo 5</p>
+          <h2 id="faq-title">Preguntas frecuentes de prueba técnica</h2>
+          <p class="module__intro">
+            Respuestas cortas, como las dirías en una entrevista. Intenta responder en voz alta
+            antes de abrir cada pregunta. Las preguntas están en <code>js/data/faq-questions.js</code>:
+            añade las tuyas ahí.
+          </p>
+        </header>
+
+        <div class="topic">
+          <div class="topic__title">
+            <h3>Banco de preguntas</h3>
+            <label class="review-check"><input type="checkbox" data-review="m5-faq"> Repasado</label>
+          </div>
+          <div class="toolbar">
+            <label class="faq-search">
+              <span class="visually-hidden">Buscar en las preguntas</span>
+              <input class="text-input" type="search" id="faq-search" placeholder="Busca: flex, alt, especificidad…" autocomplete="off">
+            </label>
+            <div class="faq-actions">
+              <button class="btn btn--sm" type="button" id="faq-expand">Abrir todas</button>
+              <button class="btn btn--sm" type="button" id="faq-collapse">Cerrar todas</button>
+            </div>
+          </div>
+          <div class="chip-group" id="faq-topics" role="group" aria-label="Filtrar por tema"></div>
+          <p class="muted small" id="faq-count" aria-live="polite"></p>
+          <!-- El acordeón lo genera faq.js con <details>/<summary> -->
+          <div class="faq-list" id="faq-list"></div>
+        </div>
+
+        <div id="faq-repaso" class="topic">
+          <h3 class="topic__title">Modo repaso</h3>
+          <p class="topic__lead">Una pregunta al azar. Respóndela mentalmente, mira la respuesta y sé honesto: las que marques «Repasar» saldrán más.</p>
+          <div class="panel faq-review" id="faq-review">
+            <div class="faq-review__meta" id="faq-review-meta"></div>
+            <p class="faq-review__q" id="faq-review-q"></p>
+            <div class="faq-review__a" id="faq-review-a" hidden></div>
+            <div class="faq-review__actions">
+              <button class="btn btn--primary" type="button" id="faq-reveal">Ver respuesta</button>
+              <button class="btn" type="button" id="faq-know" hidden>La sé</button>
+              <button class="btn" type="button" id="faq-again" hidden>Repasar</button>
+              <button class="btn btn--ghost" type="button" id="faq-next">Otra pregunta</button>
+              <button class="btn btn--ghost" type="button" id="faq-reset">Reiniciar estadísticas</button>
+            </div>
+            <p class="faq-review__stats" id="faq-stats" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>FrontPrep · Material de estudio · <span id="year">2026</span></p>
+    </footer>
+    </div><!-- /.content -->
+  </div><!-- /.layout -->
+</body>
+</html>

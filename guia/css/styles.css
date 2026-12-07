@@ -1,0 +1,34 @@
+/* =====================================================================
+   styles.css — PUNTO DE ENTRADA DE TODO EL CSS
+   ---------------------------------------------------------------------
+   ¿Por qué un archivo que solo importa otros?
+   Porque en esta página conviven DOS sistemas de estilos:
+     1. Nuestro CSS puro (base, componentes, demos).
+     2. Tailwind v4 (cargado por CDN en index.html).
+
+   Tailwind v4 organiza su CSS en "capas de cascada" (@layer):
+       theme → base (Preflight/reset) → components → utilities
+
+   Una regla en una capa POSTERIOR gana a una de una capa anterior,
+   sin importar la especificidad. Aquí declaramos el orden completo
+   y metemos nuestro CSS en una capa propia llamada "app", ubicada
+   ENTRE el reset de Tailwind y sus utilidades:
+
+       theme → base → app (nuestro CSS) → components → utilities
+
+   Resultado:
+     - Nuestro CSS gana al reset (Preflight) de Tailwind.
+     - Las clases de Tailwind (p-4, text-sky-400...) ganan a nuestro CSS
+       cuando se usan en el mismo elemento. ¡Cero sorpresas!
+
+   Esta línea DEBE ir antes de cualquier otra regla, y este <link>
+   debe cargarse ANTES del <script> de Tailwind en el <head>.
+   ===================================================================== */
+
+@layer theme, base, app, components, utilities;
+
+/* Cada archivo se importa DENTRO de la capa "app" */
+@import url("base.css") layer(app);
+@import url("components.css") layer(app);
+@import url("modules.css") layer(app);
+@import url("lab.css") layer(app);

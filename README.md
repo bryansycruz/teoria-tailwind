@@ -18,8 +18,8 @@ tocar, código listo para copiar, errores comunes y un banco de preguntas con mo
 
 ## 1. Cómo abrirla y desplegarla
 
-- **Doble clic en `index.html`**: funciona sin servidor. Los scripts son normales con `defer`, sin
-  `type="module"` ni `fetch`.
+- **Doble clic en `index.html`** (Rueda Libre) o en `guia/index.html` (la guía): funciona sin servidor.
+  Los scripts de la guía son normales con `defer`, sin `type="module"` ni `fetch`.
 - **Con Live Server** (extensión de VS Code): clic derecho en `index.html` → *Open with Live Server*.
 - **En Netlify**: arrastra la carpeta en <https://app.netlify.com/drop>, o conecta el repositorio con
   *Build command* vacío y *Publish directory* `.`. La configuración está en `netlify.toml`.
@@ -60,46 +60,47 @@ y `.gitattributes` (evita avisos de saltos de línea entre Windows y Linux).
 
 ```
 Teoria/
-├── index.html                  Estructura de la app + HTML de los 5 módulos
+├── index.html                  PÁGINA PRINCIPAL del sitio: proyecto Rueda Libre (HTML + CSS + Tailwind)
+├── gracias.html                Página a la que se redirige tras enviar el formulario
+├── css/styles.css              CSS propio de Rueda Libre: capas, variables, hero, botón BEM, animaciones, carrusel
 ├── netlify.toml                Configuración de despliegue (publica la raíz, sin build)
-├── ejemplo-rueda-libre/        Proyecto de ejemplo independiente (ver más abajo)
 ├── README.md                   Este archivo
-├── css/
-│   ├── styles.css              Punto de entrada: orden de capas (@layer) + imports
-│   ├── base.css                Variables, reset, tipografía y layout (sidebar + main)
-│   ├── components.css          Piezas reutilizables: botones, pestañas, código, avisos, retos
-│   ├── modules.css             Estilos de los módulos 1, 3, 4 y 5
-│   └── lab.css                 Decoración de las demos del Laboratorio CSS (módulo 2)
-├── js/
-│   ├── utils.js                Espacio de nombres App + ayudantes (pestañas, storage, dedent)
-│   ├── copy.js                 Bloques de código + botón "Copiar"
-│   ├── main.js                 Menú móvil, scrollspy, casillas "Repasado" y progreso
-│   ├── data/                   CONTENIDO (edítalo sin tocar la lógica)
-│   │   ├── semantic-tags.js    Etiquetas del módulo 1
-│   │   ├── tailwind-map.js     Equivalencias, estados y presets del módulo 3
-│   │   └── faq-questions.js    Preguntas del módulo 5
-│   └── modules/                LÓGICA de cada módulo
-│       ├── semantic.js         Esqueleto interactivo + validación del formulario
-│       ├── css-lab.js          Los 7 laboratorios de CSS
-│       ├── tailwind.js         Tabla, playground, estados y comparación
-│       ├── icons.js            Afinador, casos de accesibilidad y galería
-│       └── faq.js              Acordeón, filtros y modo repaso
-└── assets/
-    ├── img/ruta-nocturna.svg   Imagen de la demo de object-fit
-    └── icons/                  SVG sueltos para el ejemplo <img src=".svg">
+└── guia/                       Guía de estudio FrontPrep (en /guia/)
+    ├── index.html              Estructura de la app + HTML de los 5 módulos
+    ├── css/
+    │   ├── styles.css              Punto de entrada: orden de capas (@layer) + imports
+    │   ├── base.css                Variables, reset, tipografía y layout (sidebar + main)
+    │   ├── components.css          Piezas reutilizables: botones, pestañas, código, avisos, retos
+    │   ├── modules.css             Estilos de los módulos 1, 3, 4 y 5
+    │   └── lab.css                 Decoración de las demos del Laboratorio CSS (módulo 2)
+    ├── js/
+    │   ├── utils.js                Espacio de nombres App + ayudantes (pestañas, storage, dedent)
+    │   ├── copy.js                 Bloques de código + botón "Copiar"
+    │   ├── main.js                 Menú móvil, scrollspy, casillas "Repasado" y progreso
+    │   ├── data/                   CONTENIDO (edítalo sin tocar la lógica)
+    │   │   ├── semantic-tags.js    Etiquetas del módulo 1
+    │   │   ├── tailwind-map.js     Equivalencias, estados y presets del módulo 3
+    │   │   └── faq-questions.js    Preguntas del módulo 5
+    │   └── modules/                LÓGICA de cada módulo
+    │       ├── semantic.js         Esqueleto interactivo + validación del formulario
+    │       ├── css-lab.js          Los 7 laboratorios de CSS
+    │       ├── tailwind.js         Tabla, playground, estados y comparación
+    │       ├── icons.js            Afinador, casos de accesibilidad y galería
+    │       └── faq.js              Acordeón, filtros y modo repaso
+    └── assets/
+        ├── img/ruta-nocturna.svg   Imagen de la demo de object-fit
+        └── icons/                  SVG sueltos para el ejemplo <img src=".svg">
 ```
 
-### Proyecto de ejemplo: `ejemplo-rueda-libre/`
+### Las dos páginas del sitio
 
-Landing de bicicletas hecha **solo con HTML + CSS + Tailwind, sin JavaScript propio**. Se despliega
-junto con la guía y queda en la ruta `/ejemplo-rueda-libre/`.
+| Dirección | Qué es | Archivos |
+|---|---|---|
+| `/` (principal) | Landing **Rueda Libre**: proyecto con HTML + CSS + Tailwind | `index.html`, `gracias.html`, `css/styles.css` |
+| `/guia/` | Guía de estudio FrontPrep con los 5 módulos | carpeta `guia/` |
 
-```
-ejemplo-rueda-libre/
-├── index.html      HTML semántico + clases de Tailwind (comentado)
-├── gracias.html    Página a la que se redirige tras enviar el formulario
-└── css/styles.css  CSS propio: capas, variables, hero, botón BEM, animaciones, carrusel
-```
+Rueda Libre está hecha **solo con HTML + CSS + Tailwind, sin JavaScript propio**. Desde su pie de
+página se llega a la guía, y desde la guía hay una tarjeta que vuelve al proyecto.
 
 Qué se aplica dónde: Tailwind para layout/espaciado/responsive; CSS propio para degradados,
 `@keyframes`, `::after` y el componente `.btn` que se repite.
@@ -114,6 +115,7 @@ Qué se aplica dónde: Tailwind para layout/espaciado/responsive; CSS propio par
 | Entrada al cargar | `@keyframes` + `.fade-up` + `--delay` | `aparecer-subiendo` |
 | Aparecer al hacer scroll | `animation-timeline: view()` dentro de `@supports` | `.reveal` |
 | Parpadeo | `animate-pulse` (Tailwind) | hero |
+| Botón "Ver esqueleto" (resalta header, nav, main, section...) | checkbox + `body:has(#ver-esqueleto:checked)` + `::before` | `.skeleton-toggle`, sección 12 de `styles.css` |
 | Validación del formulario | `required`, `type="email"`, `minlength` + `:user-invalid` | `.field__error` |
 | Guardar el envío | Netlify Forms (`data-netlify="true"`) | `<form name="reserva">` |
 
@@ -316,6 +318,8 @@ Personalizar el tema en v4:
 10. Sube a Netlify y **prueba la URL final**, no solo la versión local.
 
 ## 6. Orden recomendado para estudiar el código
+
+(Rutas dentro de la carpeta `guia/`.)
 
 1. `index.html`: la estructura semántica de la propia página (header, nav, main, section, footer)
    y los comentarios de cada módulo.
