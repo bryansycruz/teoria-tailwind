@@ -1,0 +1,726 @@
+/* ==========================================================================
+   CSS PROPIO del proyecto "Rueda Libre"
+   Regla del proyecto:
+     - Tailwind (en el HTML)  -> layout, espaciado, tipografía, responsive, estados.
+     - Este archivo           -> lo que Tailwind hace incómodo: variables de marca,
+                                 fondos con degradados, animaciones y componentes
+                                 que se repiten mucho (botón).
+   ========================================================================== */
+
+/* 1) Orden de capas. Va PRIMERO.
+      Lo que está en una capa posterior gana a las anteriores, sin importar la especificidad.
+      Así nuestras clases (capa "app") ganan al reset de Tailwind (base)
+      pero las utilidades de Tailwind (utilities) pueden ajustar cualquier cosa. */
+@layer theme, base, app, components, utilities;
+
+/* Iconos Material Symbols, importados DENTRO de la capa "theme" (la más baja).
+   Si se cargaran con un <link> normal quedarían fuera de las capas y ganarían a todo
+   nuestro CSS (por ejemplo, no podríamos cambiar el tamaño de los iconos).
+   Los @import van siempre antes de las demás reglas (solo pueden ir tras @layer/@charset). */
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0") layer(theme);
+
+/* @property registra una variable con TIPO (aquí: número entero).
+   Gracias a eso el navegador puede animarla paso a paso (0, 1, 2... 1800).
+   Una variable normal no se puede animar de forma gradual. Va FUERA de @layer. */
+@property --n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+@layer app {
+
+  /* 2) Variables de marca (prefijo --app- para no chocar con las del tema de Tailwind) */
+  :root {
+    --app-bg: #0f172a;          /* slate-900 */
+    --app-surface: #1e293b;     /* slate-800 */
+    --app-text: #e2e8f0;        /* slate-200 */
+    --app-muted: #94a3b8;       /* slate-400 */
+    --app-accent: #22c55e;      /* green-500 */
+    --app-accent-dark: #16a34a; /* green-600 */
+    --app-radius: 0.75rem;
+    --app-display: "Fraunces", Georgia, serif;  /* títulos */
+    --panel-h: 50vh;                            /* alto de los paneles inferiores */
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--app-bg);
+    color: var(--app-text);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Respeta a quien pide menos movimiento en su sistema */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  /* 3) Foco visible para teclado (accesibilidad) */
+  :focus-visible {
+    outline: 3px solid var(--app-accent);
+    outline-offset: 3px;
+  }
+
+  /* 4) Hero: dos degradados superpuestos. En Tailwind sería largo y poco legible. */
+  .hero {
+    background:
+      radial-gradient(60rem 30rem at 80% -10%, rgb(34 197 94 / 0.25), transparent 60%),
+      radial-gradient(40rem 25rem at 0% 100%, rgb(56 189 248 / 0.15), transparent 60%),
+      var(--app-bg);
+  }
+
+  /* 5) Animación con @keyframes (Tailwind trae animate-*, pero aquí aprendemos la base) */
+  @keyframes flotar {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-12px); }
+  }
+  .hero__bike { animation: flotar 4s ease-in-out infinite; }
+
+  /* 6) Componente repetido: botón con BEM (bloque__elemento--modificador).
+        Se usa como <a class="btn"> o <a class="btn btn--ghost">.
+        Si un componente se repite 3+ veces, mejor una clase que 12 utilidades copiadas. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--app-accent);
+    border-radius: 999px;
+    background: var(--app-accent);
+    color: #052e16;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .btn:hover { background: #4ade80; transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--app-text);
+    border-color: #475569;
+  }
+  .btn--ghost:hover { background: var(--app-surface); }
+
+  /* 7) Tarjeta de ruta: hover con elevación.
+        ::after crea una línea decorativa que crece, sin tocar el HTML. */
+  .route-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .route-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 4px;
+    background: var(--app-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .route-card:hover,
+  .route-card:focus-within {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .route-card:hover::after,
+  .route-card:focus-within::after { transform: scaleX(1); }
+
+  /* ======================================================================
+     ANIMACIONES: cómo entenderlas
+     Hay solo dos herramientas en CSS:
+       transition  -> anima el CAMBIO entre dos estados (hover, focus, :checked...).
+       @keyframes  -> anima una secuencia por sí sola (al cargar, en bucle).
+     Para que sea fluido, anima solo transform y opacity (no width/top/margin).
+     ====================================================================== */
+
+  /* 9) @keyframes de entrada: sube 20px mientras aparece.
+        "both" = mantiene el estado inicial durante el delay y el final al acabar. */
+  @keyframes aparecer-subiendo {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up {
+    animation: aparecer-subiendo 0.7s ease-out both;
+    animation-delay: var(--delay, 0ms); /* var(--delay, 0ms): si no se define, usa 0ms */
+  }
+
+  /* 10) "Reveal" al hacer scroll, SOLO CSS: animation-timeline: view().
+         En vez del reloj, la animación avanza según cuánto del elemento ya entró en pantalla.
+         - Sin @supports (navegador antiguo): el elemento se ve normal, nunca queda oculto.
+         - "backwards": aplica el estado inicial antes de entrar; al terminar suelta la
+           animación, así el :hover de .route-card sigue funcionando. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: aparecer-subiendo linear backwards;
+      animation-timeline: view();           /* va DESPUÉS del shorthand "animation" */
+      animation-range: entry 0% entry 40%;  /* de que asoma (0 %) a 40 % dentro */
+    }
+  }
+
+  /* 11) CARRUSEL con scroll-snap (sin librerías) */
+  .carousel__track {
+    display: flex;                    /* diapositivas en fila */
+    overflow-x: auto;                 /* scroll horizontal */
+    scroll-snap-type: x mandatory;    /* al soltar, se pega a una diapositiva */
+    scrollbar-width: none;            /* oculta la barra (Firefox) */
+    gap: 1rem;
+    border-radius: var(--app-radius);
+    list-style: none;
+    padding: 0;
+  }
+  .carousel__track::-webkit-scrollbar { display: none; } /* oculta la barra (Chrome/Safari) */
+
+  .carousel__slide {
+    flex: 0 0 100%;                   /* no encoge, no crece, mide el 100 % del contenedor */
+    scroll-snap-align: start;         /* punto donde se "pega" */
+  }
+
+  .carousel__btn {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    background: var(--app-surface);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .carousel__btn:hover { background: #334155; border-color: var(--app-accent); }
+
+  /* Scroll suave al saltar entre diapositivas con los enlaces de ancla */
+  .carousel__track { scroll-behavior: smooth; }
+
+  /* Cada diapositiva es la referencia para colocar sus flechas */
+  .carousel__slide { position: relative; }
+  .carousel__arrow {
+    position: absolute;
+    bottom: 0.75rem;
+    width: 2.75rem;          /* 44 px: tamaño mínimo cómodo para el dedo */
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .carousel__arrow--prev { left: 0.75rem; }
+  .carousel__arrow--next { right: 0.75rem; }
+
+  /* Puntos: son enlaces <a>. */
+  .carousel__dot {
+    width: 2.75rem;                 /* zona táctil de 44 px... */
+    height: 2.75rem;
+    padding: 1.0625rem;             /* ...pero el punto visible es de 10 px (background-clip) */
+    background-clip: content-box;
+    border-radius: 999px;
+    background-color: #475569;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .carousel__dot:hover { background-color: #94a3b8; }
+
+  /* Punto activo SIN JS: :has() pregunta "¿esta diapositiva es el :target (la del # de la URL)?".
+     Por defecto (nada seleccionado) el activo es el primero. */
+  .carousel:not(:has(:target)) .carousel__dot:first-child,
+  .carousel:has(#op-1:target) .carousel__dot[href="#op-1"],
+  .carousel:has(#op-2:target) .carousel__dot[href="#op-2"],
+  .carousel:has(#op-3:target) .carousel__dot[href="#op-3"],
+  .carousel:has(#op-4:target) .carousel__dot[href="#op-4"] {
+    background-color: var(--app-accent);
+    transform: scale(1.3);
+  }
+
+  /* 12) "VER ESQUELETO": muestra la estructura semántica de la página, SIN JS.
+         body:has(#vista-esqueleto:checked) = "el body que contiene el checkbox marcado".
+         :is(a, b, c) agrupa selectores. ::before dibuja la etiqueta con el nombre de la etiqueta. */
+  .skeleton-toggle {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.25rem;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    background: var(--app-surface);
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px -10px rgb(0 0 0 / 0.8);
+  }
+  /* Cada opción es un <label> con forma de pastilla; el radio real queda oculto pero sigue
+     siendo accesible con el teclado (flechas izquierda/derecha). */
+  .skeleton-toggle label {
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .skeleton-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .skeleton-toggle label:hover { background: #334155; }
+  .skeleton-toggle label:has(input:checked) { background: var(--app-accent); color: #052e16; }
+  .skeleton-toggle label:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+
+  body:has(#vista-esqueleto:checked) :is(main, section, article, form, footer) { position: relative; }
+
+  body:has(#vista-esqueleto:checked) :is(header, nav, main, section, article, form, footer) {
+    outline: 2px dashed var(--sk, #38bdf8);
+    outline-offset: -3px;
+  }
+  body:has(#vista-esqueleto:checked) :is(header, nav, main, section, article, form, footer)::before {
+    position: absolute;
+    top: 0;
+    z-index: 30;
+    padding: 0.1rem 0.5rem;
+    border-radius: 0 0 0.4rem 0.4rem;
+    background: var(--sk, #38bdf8);
+    color: #0f172a;
+    font: 700 0.75rem/1.4 ui-monospace, Consolas, monospace;
+    pointer-events: none;
+  }
+  /* Color y nombre de cada etiqueta. Las de nivel alto a la derecha, las demás a la izquierda,
+     para que no se tapen entre sí cuando están anidadas. */
+  body:has(#vista-esqueleto:checked) header  { --sk: #f472b6; }
+  body:has(#vista-esqueleto:checked) header::before  { content: "<header>"; left: 0; }
+  body:has(#vista-esqueleto:checked) nav     { --sk: #fbbf24; }
+  body:has(#vista-esqueleto:checked) nav::before     { content: "<nav>"; right: 0; }
+  body:has(#vista-esqueleto:checked) main    { --sk: #a78bfa; }
+  body:has(#vista-esqueleto:checked) main::before    { content: "<main>"; right: 0; }
+  body:has(#vista-esqueleto:checked) section { --sk: #38bdf8; }
+  body:has(#vista-esqueleto:checked) section::before { content: "<section>"; left: 0; }
+  body:has(#vista-esqueleto:checked) article { --sk: #4ade80; }
+  body:has(#vista-esqueleto:checked) article::before { content: "<article>"; left: 0; }
+  body:has(#vista-esqueleto:checked) form    { --sk: #fb923c; }
+  body:has(#vista-esqueleto:checked) form::before    { content: "<form>"; right: 0; }
+  body:has(#vista-esqueleto:checked) footer  { --sk: #f87171; }
+  body:has(#vista-esqueleto:checked) footer::before  { content: "<footer>"; left: 0; }
+
+  /* Panel con el CÓDIGO del esqueleto: oculto por defecto, visible con el checkbox marcado.
+     Es una hoja fija abajo; el body gana espacio extra para que no tape el contenido. */
+  .skeleton-code { display: none; }
+
+  body:has(:is(#vista-esqueleto, #vista-estilos):checked) { padding-bottom: var(--panel-h); }
+  body:has(:is(#vista-esqueleto, #vista-estilos):checked) .skeleton-toggle { bottom: calc(var(--panel-h) + 1rem); }
+  body:has(#vista-esqueleto:checked) .skeleton-code {
+    display: block;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 55;
+    height: var(--panel-h);
+    overflow: auto;
+    padding: 0.75rem 1rem 1.5rem;
+    border-top: 2px solid var(--app-accent);
+    background: #020617;
+  }
+  .skeleton-code__title { margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--app-accent); }
+  .skeleton-code__pre {
+    margin: 0;
+    font: 0.8rem/1.55 ui-monospace, Consolas, monospace;
+    color: #cbd5e1;
+    white-space: pre;   /* respeta espacios y saltos de línea */
+    tab-size: 2;
+  }
+  /* Mismos colores que los recuadros de la página */
+  .sk-header  { color: #f472b6; font-weight: 700; }
+  .sk-nav     { color: #fbbf24; font-weight: 700; }
+  .sk-main    { color: #a78bfa; font-weight: 700; }
+  .sk-section { color: #38bdf8; font-weight: 700; }
+  .sk-article { color: #4ade80; font-weight: 700; }
+  .sk-form    { color: #fb923c; font-weight: 700; }
+  .sk-footer  { color: #f87171; font-weight: 700; }
+
+  /* 13) VISTA "TAILWIND vs CSS": resalta de dónde viene el estilo de cada elemento, SIN JS.
+         Cian punteado  = el elemento usa clases de Tailwind (utilidades en el HTML).
+         Naranja interior = el elemento usa una clase de NUESTRO CSS (.btn, .route-card...).
+         Si tiene ambas, verás los dos marcos.
+         Es una aproximación: reconoce Tailwind por prefijos típicos (text-, bg-, p-, gap-...). */
+  .styles-panel { display: none; }
+
+  body:has(#vista-estilos:checked) :is(
+    [class*="text-"], [class*="bg-"], [class*="p-"], [class*="px-"], [class*="py-"],
+    [class*="m-"], [class*="mx-"], [class*="mt-"], [class*="mb-"], [class*="gap-"],
+    [class*="space-"], [class*="rounded"], [class*="border"], [class*="font-"],
+    [class*="max-w"], [class*="w-"], [class*="h-"], [class*="items-"], [class*="justify-"],
+    [class*="shadow"], [class*="hover:"], [class*="md:"], [class*="sm:"], [class*="lg:"],
+    [class~="flex"], [class~="grid"], [class~="block"], [class~="hidden"], [class~="relative"],
+    [class~="absolute"], [class~="sticky"], [class~="fixed"], [class~="underline"]
+  ):not(.skeleton-toggle, .skeleton-toggle *, .styles-panel, .styles-panel *, .skeleton-code, .skeleton-code *) {
+    outline: 1px dotted #22d3ee;
+    outline-offset: -1px;
+  }
+
+  body:has(#vista-estilos:checked) :is(
+    .btn, .hero, .hero__bike, .route-card, .fade-up, .reveal,
+    .carousel__track, .carousel__slide, .carousel__btn, .carousel__dot, .field__error,
+    .nav-link, .logo-mark, .marquee, .feature-card, .icon-badge, .about-visual, .counter,
+    .thumb, .link-arrow, .exp-card, .cta, .footer-link, .social-link, .scroll-progress
+  ) {
+    box-shadow: inset 0 0 0 3px #fb923c;
+  }
+
+  /* Etiquetas sobre la página: muestran las clases REALES de cada elemento clave.
+     content: attr(class) lee el atributo class y lo escribe como texto: no hay que copiar nada. */
+  body:has(#vista-estilos:checked) :is(h1, h2, .feature-card, .route-card, .exp-card, .icon-badge, .stat, .cta, .about-visual) {
+    position: relative;   /* para colocar la etiqueta dentro de cada elemento */
+  }
+  body:has(#vista-estilos:checked) :is(header, h1, h2, .feature-card, .route-card, .exp-card, .icon-badge, .stat, .cta, .about-visual)::before {
+    content: attr(class);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 25;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0 0 0.4rem 0;
+    background: #0891b2;
+    color: #ecfeff;
+    font: 600 0.62rem/1.35 ui-monospace, Consolas, monospace;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Panel inferior: cabecera + fila de tarjetas que se desliza (scroll-snap, igual que el carrusel) */
+  body:has(#vista-estilos:checked) .styles-panel {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 55;
+    height: var(--panel-h);
+    border-top: 2px solid #22d3ee;
+    background: #020617;
+  }
+  .styles-panel__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.6rem 1rem 0.5rem; }
+  .styles-panel__title { margin-right: 0.4rem; font-size: 0.85rem; font-weight: 700; color: #22d3ee; }
+  .tw-chip { padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+  .tw-chip--tw  { outline: 1px dotted #22d3ee; color: #67e8f9; }
+  .tw-chip--css { box-shadow: inset 0 0 0 2px #fb923c; color: #fdba74; }
+  .tw-chip--tag { background: #0891b2; color: #ecfeff; font-family: ui-monospace, Consolas, monospace; }
+
+  .tw-track {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 0.75rem;
+    padding: 0 1rem 1rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .tw-card {
+    flex: 0 0 min(88vw, 23rem);     /* móvil primero: casi todo el ancho; en pantallas grandes, 23rem */
+    overflow-y: auto;
+    padding: 0.9rem;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    background: #0b1220;
+    scroll-snap-align: start;
+  }
+  .tw-card__title { margin-bottom: 0.6rem; font-size: 0.8rem; font-weight: 700; color: #22d3ee; }
+  .tw-cap  { margin-top: 0.25rem; font: 600 0.66rem/1.3 ui-monospace, Consolas, monospace; color: #94a3b8; }
+  .tw-note { margin-top: 0.6rem; font-size: 0.72rem; line-height: 1.5; color: #94a3b8; }
+  .tw-note code { color: #fdba74; }
+  .tw-code {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0.6rem;
+    overflow-x: auto;
+    border-radius: 0.4rem;
+    background: #020617;
+    font: 0.68rem/1.5 ui-monospace, Consolas, monospace;
+    color: #cbd5e1;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .tw-color  { color: #22d3ee; font-weight: 700; }  /* código que viene de Tailwind */
+  .css-color { color: #fb923c; font-weight: 700; }  /* código que viene de nuestro CSS */
+
+  /* --- Inspector (js/inspector.js) --- */
+  .tw-chip--tap { background: #fff; color: #0f172a; }
+  .tw-card--inspector { flex-basis: min(92vw, 30rem); }
+  .tw-muted { color: #94a3b8; font-weight: 700; }
+  .insp__titulo { margin: 0.8rem 0 0.3rem; font-size: 0.72rem; font-weight: 700; }
+  .insp { margin-bottom: 0.25rem; border: 1px solid #1e293b; border-radius: 0.4rem; background: #020617; }
+  .insp summary { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline; padding: 0.4rem 0.6rem; cursor: pointer; font-size: 0.72rem; }
+  .insp__res { color: #94a3b8; font: 0.66rem/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .insp .tw-code { margin: 0; border-radius: 0 0 0.4rem 0.4rem; }
+  .insp .tw-note { margin: 0; padding: 0.4rem 0.6rem; }
+  .insp__padre {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0.9rem;       /* alto cómodo para el dedo */
+    border: 1px solid #475569;
+    border-radius: 999px;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .insp__padre:hover { border-color: #22d3ee; }
+  /* Elemento seleccionado en la página (!important para ganar a los marcos de la vista) */
+  body:has(#vista-estilos:checked) [data-inspeccionado] {
+    outline: 3px solid #fff !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Botón equivalente al de Tailwind (tarjeta 9): mismo aspecto, escrito en CSS propio */
+  .demo-btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    background: #22c55e;
+    color: #052e16;
+    font-weight: 700;
+    transition: background-color 0.2s;
+  }
+  .demo-btn:hover { background: #4ade80; }
+
+  /* ======================================================================
+     14) PÁGINA COMPLETA: componentes y animaciones nuevas
+     ====================================================================== */
+
+  /* Títulos con la fuente serif (Fraunces); las tarjetas (h3) siguen en sans para leerse bien */
+  main h1, main h2, footer h2.font-display { font-family: var(--app-display); }
+
+  /* Iconos de Material Symbols: tamaño uniforme y alineados con el texto */
+  .material-symbols-outlined { font-size: 1.25rem; line-height: 1; flex-shrink: 0; }
+
+  /* --- Logo (cuadro verde con icono) --- */
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    background: var(--app-accent);
+    color: #052e16;
+    transition: transform 0.3s;
+  }
+  a:hover > .logo-mark { transform: rotate(-10deg) scale(1.08); }
+
+  /* --- ANIMACIÓN: barra de progreso de lectura (scroll-driven, sin JS) ---
+     animation-timeline: scroll() ata la animación al scroll de la página:
+     arriba = 0 %, abajo = 100 %. Sin soporte, la barra simplemente no se ve. */
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: 3px;
+    background: var(--app-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @keyframes progreso { to { transform: scaleX(1); } }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress { animation: progreso linear both; animation-timeline: scroll(root); }
+  }
+
+  /* --- Enlaces del menú: subrayado que crece --- */
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -4px 0;
+    height: 2px;
+    background: var(--app-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after { transform: scaleX(1); }
+
+  /* --- Variante clara del botón (para fondos de color) --- */
+  .btn--light { background: #fff; border-color: #fff; color: #14532d; }
+  .btn--light:hover { background: #f0fdf4; }
+
+  /* --- ANIMACIÓN: ruedas que giran y carretera que avanza (SVG del hero) ---
+     transform-box: fill-box + transform-origin: center = girar sobre el centro de la propia rueda. */
+  @keyframes girar { to { transform: rotate(1turn); } }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: girar 3s linear infinite; }
+  @keyframes carretera { to { stroke-dashoffset: -26; } }
+  .road { stroke-dasharray: 12 14; animation: carretera 1s linear infinite; }
+
+  /* --- ANIMACIÓN: cinta de texto (marquee) ---
+     El contenido está duplicado en el HTML; al desplazar -50 % el bucle es perfecto.
+     Cada <span> lleva padding-right (no "gap") para que el 50 % sea exacto. */
+  .marquee {
+    overflow: hidden;
+    border-block: 1px solid #1e293b;
+    background: #0b1220;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    padding-block: 0.9rem;
+    animation: marquee 32s linear infinite;
+  }
+  .marquee__track span {
+    padding-right: 3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--app-muted);
+  }
+  .marquee__track span::before { content: "✦"; margin-right: 3rem; color: var(--app-accent); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* --- Tarjetas de servicio con icono en círculo de color --- */
+  .feature-card { transition: transform 0.3s, border-color 0.3s; }
+  .feature-card:hover { transform: translateY(-5px); border-color: var(--app-accent); }
+  .icon-badge {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-inline: auto;
+    border-radius: 999px;
+    transition: transform 0.4s;
+  }
+  .icon-badge .material-symbols-outlined { font-size: 1.6rem; }
+  .icon-badge--1 { background: rgb(34 197 94 / 0.15);  color: #4ade80; }
+  .icon-badge--2 { background: rgb(250 204 21 / 0.15); color: #facc15; }
+  .icon-badge--3 { background: rgb(56 189 248 / 0.15); color: #38bdf8; }
+  .icon-badge--4 { background: rgb(251 113 133 / 0.15); color: #fb7185; }
+  .feature-card:hover .icon-badge { transform: rotate(-10deg) scale(1.15); }
+
+  /* --- ANIMACIÓN: contadores que suben al hacer scroll ---
+     Cómo funciona: --n (entero registrado con @property) se anima de 0 a --to.
+     counter-reset copia ese valor a un contador CSS y ::before lo escribe con content: counter(). */
+  .counter { --n: var(--to); counter-reset: num var(--n); }   /* sin animación: muestra el final */
+  .counter::before { content: counter(num); }
+  .counter--plus::before { content: "+" counter(num); }
+  .counter--pct::before { content: counter(num) " %"; }
+  .stat__num { display: block; font-family: var(--app-display); font-size: 1.6rem; font-weight: 700; color: var(--app-accent); }
+
+  @keyframes contar { from { --n: 0; } to { --n: var(--to); } }
+  @supports (animation-timeline: view()) {
+    .counter {
+      animation: contar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+
+  /* --- Ilustración de "Nosotros": anillo que gira + icono que flota --- */
+  .about-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid #334155;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #052e16, #0f3d2e 50%, #0c4a6e);
+  }
+  .about-visual::before {
+    content: "";
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    border: 2px dashed rgb(34 197 94 / 0.5);
+    border-radius: 50%;
+    animation: girar 18s linear infinite;
+  }
+  .about-visual .material-symbols-outlined {
+    font-size: 6rem;
+    color: #4ade80;
+    animation: flotar 4s ease-in-out infinite;
+  }
+
+  /* --- Banners con degradado e icono (rutas y experiencias) ---
+     ::after = brillo que cruza la imagen al pasar el ratón por la tarjeta. */
+  .thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 8rem;
+    overflow: hidden;
+  }
+  .thumb--tall { height: 10rem; }
+  .thumb .material-symbols-outlined { font-size: 3.5rem; color: rgb(255 255 255 / 0.9); transition: transform 0.5s; }
+  .thumb--1 { background: linear-gradient(135deg, #14532d, #16a34a); }
+  .thumb--2 { background: linear-gradient(135deg, #1e1b4b, #4338ca 60%, #0ea5e9); }
+  .thumb--3 { background: linear-gradient(135deg, #7c2d12, #ea580c 60%, #facc15); }
+  .thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.8s;
+  }
+  .route-card:hover .thumb::after,
+  .exp-card:hover .thumb::after { transform: translateX(100%); }
+  .route-card:hover .thumb .material-symbols-outlined,
+  .exp-card:hover .thumb .material-symbols-outlined { transform: scale(1.2) rotate(-6deg); }
+
+  .exp-card { transition: transform 0.3s, box-shadow 0.3s; }
+  .exp-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.8); }
+
+  /* --- Enlace con flecha: la flecha se desliza al pasar el ratón --- */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;      /* zona táctil de 44 px */
+    gap: 0.25rem;
+    font-weight: 700;
+    color: var(--app-accent);
+  }
+  .link-arrow .material-symbols-outlined { font-size: 1.1rem; transition: transform 0.25s; }
+  .link-arrow:hover .material-symbols-outlined { transform: translateX(5px); }
+
+  /* --- ANIMACIÓN: banner CTA con degradado en movimiento ---
+     background-size más grande que el elemento + mover background-position = degradado que "respira". */
+  .cta {
+    background: linear-gradient(120deg, #166534, #15803d, #0f766e, #166534);
+    background-size: 300% 100%;
+    animation: gradiente 10s ease infinite;
+    color: #fff;
+    box-shadow: 0 20px 40px -24px rgb(34 197 94 / 0.6);
+  }
+  @keyframes gradiente { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  /* --- Footer: enlaces y redes --- */
+  .footer-link { display: inline-flex; align-items: center; min-height: 2.75rem; transition: color 0.2s, padding-left 0.2s; }
+  .footer-link:hover { color: var(--app-accent); padding-left: 0.25rem; }
+  .social-link {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;                 /* móvil primero: 44 px */
+    height: 2.75rem;
+    border-radius: 999px;
+    background: #1e293b;
+    color: var(--app-text);
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  @media (min-width: 768px) { .social-link { width: 2.25rem; height: 2.25rem; } }  /* escritorio: más pequeño */
+  .social-link:hover { background: var(--app-accent); color: #052e16; transform: translateY(-3px); }
+
+  /* 8) Errores del formulario SIN JS.
+        :user-invalid = el campo es inválido Y el usuario ya interactuó con él
+        (así no sale todo en rojo al cargar la página, como pasaría con :invalid). */
+  .field__error {
+    display: none;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #f87171;
+  }
+  input:user-invalid + .field__error,
+  select:user-invalid + .field__error { display: block; }
+
+  input:user-invalid,
+  select:user-invalid { border-color: #f87171; }
+}

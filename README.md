@@ -1,7 +1,10 @@
 # FrontPrep · HTML semántico, CSS, Tailwind e iconos
 
-Página interactiva para preparar la prueba técnica de frontend. Tiene 5 módulos con demos que puedes
-tocar, código listo para copiar, errores comunes y un banco de preguntas con modo repaso.
+Sitio para preparar la prueba técnica de frontend. Tiene tres partes:
+
+- **`/` Rueda Libre**: una landing hecha como se pide en el simulacro (Tailwind v3 por CDN, cero JavaScript propio, una sola página), con las vistas de estudio "Esqueleto" y "Tailwind vs CSS" hechas solo con CSS.
+- **`/guia/`**: la guía FrontPrep, con 5 módulos, demos que puedes tocar, código para copiar, errores comunes y un banco de preguntas con modo repaso.
+- **`/estudio-rueda-libre/`**: la landing anterior (Tailwind v4), que además trae el inspector en JS (tocas un elemento y ves su código).
 
 ## Índice
 
@@ -18,12 +21,13 @@ tocar, código listo para copiar, errores comunes y un banco de preguntas con mo
 
 ## 1. Cómo abrirla y desplegarla
 
-- **Doble clic en `index.html`** (Rueda Libre) o en `guia/index.html` (la guía): funciona sin servidor.
+- **Doble clic en `index.html`** (Rueda Libre), en `guia/index.html` (la guía) o en `estudio-rueda-libre/index.html`: funciona sin servidor
+  (en la de estudio, el inspector necesita Live Server o Netlify, ver más abajo).
   Los scripts de la guía son normales con `defer`, sin `type="module"` ni `fetch`.
 - **Con Live Server** (extensión de VS Code): clic derecho en `index.html` → *Open with Live Server*.
 - **En Netlify**: arrastra la carpeta en <https://app.netlify.com/drop>, o conecta el repositorio con
   *Build command* vacío y *Publish directory* `.`. La configuración está en `netlify.toml`.
-- Necesitas **internet** para los CDN: Tailwind, Prism (colores del código), Lucide y Font Awesome.
+- Necesitas **internet** para los CDN: Tailwind, Google Fonts, Prism (colores del código), Lucide y Font Awesome.
   Sin conexión, la página funciona igual, pero sin esos extras.
 
 ### Subirlo a GitHub y conectarlo con Netlify
@@ -34,7 +38,7 @@ tocar, código listo para copiar, errores comunes y un banco de preguntas con mo
    ```bash
    git init
    git add .
-   git commit -m "Primer commit: guía FrontPrep y ejemplo Rueda Libre"
+   git commit -m "Guía FrontPrep y Rueda Libre"
    git branch -M main
    git remote add origin https://github.com/TU-USUARIO/TU-REPO.git
    git push -u origin main
@@ -60,12 +64,17 @@ y `.gitattributes` (evita avisos de saltos de línea entre Windows y Linux).
 
 ```
 Teoria/
-├── index.html                  PÁGINA PRINCIPAL del sitio: proyecto Rueda Libre (HTML + CSS + Tailwind)
-├── gracias.html                Página a la que se redirige tras enviar el formulario
-├── css/styles.css              CSS propio de Rueda Libre: capas, variables, hero, botón BEM, animaciones, carrusel
-├── js/inspector.js             Inspector de estudio (opcional): toca un elemento y ve su código
+├── index.html                  PÁGINA PRINCIPAL: Rueda Libre con los criterios del simulacro (HTML + CSS + Tailwind v3)
+│                               + al final del <body>, el bloque "VISTAS DE ESTUDIO" (selector y paneles)
+├── css/styles.css              CSS propio: tokens (:root), componentes, hero, carrusel, animaciones
+│                               + sección 12: vistas Esqueleto y Tailwind vs CSS
 ├── netlify.toml                Configuración de despliegue (publica la raíz, sin build)
 ├── README.md                   Este archivo
+├── estudio-rueda-libre/        Versión de ESTUDIO de Rueda Libre (en /estudio-rueda-libre/)
+│   ├── index.html              Landing con selector de vistas, panel de ayuda de Tailwind (v4) y formulario Netlify
+│   ├── gracias.html            Página de agradecimiento del formulario
+│   ├── css/styles.css          CSS de estudio (capas @layer, vistas, inspector)
+│   └── js/inspector.js         Inspector: toca un elemento y ve su código (único JS propio de Rueda Libre)
 └── guia/                       Guía de estudio FrontPrep (en /guia/)
     ├── index.html              Estructura de la app + HTML de los 5 módulos
     ├── css/
@@ -93,64 +102,120 @@ Teoria/
         └── icons/                  SVG sueltos para el ejemplo <img src=".svg">
 ```
 
-### Las dos páginas del sitio
+### Las tres páginas del sitio
 
 | Dirección | Qué es | Archivos |
 |---|---|---|
-| `/` (principal) | Landing **Rueda Libre**: proyecto con HTML + CSS + Tailwind | `index.html`, `gracias.html`, `css/styles.css` |
+| `/` (principal) | **Rueda Libre**: cumple las reglas del simulacro y trae las vistas Esqueleto y Tailwind vs CSS (sin JS) | `index.html`, `css/styles.css` |
+| `/estudio-rueda-libre/` | La landing anterior (Tailwind v4) con las mismas vistas **más el inspector en JS** | carpeta `estudio-rueda-libre/` |
 | `/guia/` | Guía de estudio FrontPrep con los 5 módulos | carpeta `guia/` |
 
-Rueda Libre está hecha con **HTML + CSS + Tailwind y sin JavaScript propio**, salvo una herramienta de estudio opcional: `js/inspector.js` (ver abajo). Desde su pie de
-página se llega a la guía, y desde la guía hay una tarjeta que vuelve al proyecto.
+La raíz no enlaza a las otras dos a propósito: así queda como una página limpia para revisar. Desde la guía
+hay tarjetas que llevan a las dos versiones de Rueda Libre.
 
-Qué se aplica dónde: Tailwind para layout/espaciado/responsive; CSS propio para degradados,
-`@keyframes`, `::after` y el componente `.btn` que se repite.
+### Rueda Libre (`/`): reglas del simulacro y dónde se cumplen
 
-**Cómo se logra cada cosa sin JS** (búscalo por estos nombres):
+| Regla del simulacro | Cómo se cumple |
+|---|---|
+| Tailwind **v3** por CDN con `tailwind.config` | `<script src="https://cdn.tailwindcss.com">` + un bloque `tailwind.config = {...}` en el `<head>` |
+| Cero JavaScript propio | Los únicos `<script>` son el CDN de Tailwind y su configuración. No hay carpeta `js/` |
+| Sin estilos en línea, sin `!important`, sin selectores por `id` | Todo el CSS usa clases; el movimiento reducido se resuelve con el orden de las reglas, no con `!important` |
+| Tokens de diseño en un solo lugar | Variables `--color-*`, `--radius-*` en `:root` de `styles.css`; `tailwind.config` las lee con `var(--...)` (`bg-accent`, `text-muted`, `rounded-card`) |
+| Tipografía Poppins 400/500/600/700 | `<link>` de Google Fonts y `font-family` en `body` (y `fontFamily.sans` en la config) |
+| Una sola página, sin `href="#"` | Los formularios usan `action="#faq"` (la misma página); los enlaces apuntan a secciones reales |
+| Secciones con `id` | `#home`, `#about`, `#routes`, `#experiences`, `#how-it-works`, `#testimonials`, `#pricing`, `#faq` |
+| Nombres de clase en inglés, por función | `.site-header`, `.main-nav`, `.hero-title`, `.btn-primary`, `.testimonial-card`, `.pricing-card`... |
+| FAQ con `<details>`/`<summary>` | Sección `#faq` (5 preguntas) |
+| Carrusel con `overflow-x` + `scroll-snap`; indicadores a `#testimonial-1..3`; 3 tarjetas visibles en escritorio | `.testimonials-track`, `.testimonial-slide`, `.indicator` |
+| Decoración del hero solo con CSS | `repeating-linear-gradient` + `radial-gradient` en `.hero` |
+| Unidades relativas y tamaños fluidos | `rem`, `%`, `fr` y `clamp()` en `.hero-title` y `.section-title` |
+| Navegación suave sin que el header tape el título | `scroll-behavior: smooth` + `scroll-margin-top` en `.page-section` |
+| Estados con `transition` | `:hover`, `:focus-visible` y `:active` en botones, enlaces, tarjetas e indicadores |
+| Breakpoints 768 y 1024, sin scroll horizontal desde 320 px | Mobile-first: base = móvil, `md:` (768) y `lg:` (1024) hacen crecer el diseño |
+| Zonas táctiles de 44 px | `min-height: 2.75rem` en botones, enlaces, campos e indicadores |
+| Iconos SVG inline (Lucide) | Un sprite de `<symbol>` al inicio del `<body>` y `<svg><use href="#i-..."/></svg>` en cada sitio |
+| Pricing (+10) | 3 planes en COP con el central destacado ("Más elegido") |
+
+**Qué hace Tailwind y qué hace el CSS propio:** Tailwind para layout, espaciado, tipografía y responsive
+(`flex`, `grid`, `gap`, `md:`, `lg:`); CSS propio para tokens, componentes que se repiten (`.btn-primary`,
+`.pricing-card`), degradados, `@keyframes` y `::before`/`::after`.
+
+**Cómo se logra cada cosa sin JS** (búscalo por estos nombres en `css/styles.css`):
 
 | Qué | Técnica | Dónde |
 |---|---|---|
 | Menú móvil | "checkbox hack": `<input class="peer">` + `<label for>` + `peer-checked:block` | `index.html` (header) |
-| Carrusel | `scroll-snap` + enlaces de ancla `<a href="#op-2">` + `scroll-behavior: smooth` | `#opiniones`, `.carousel__*` |
-| Punto activo del carrusel | `:has(#op-2:target)` | `styles.css` |
-| Entrada al cargar | `@keyframes` + `.fade-up` + `--delay` | `aparecer-subiendo` |
+| Carrusel | `scroll-snap` + enlaces de ancla `<a href="#testimonial-2">` + `scroll-behavior: smooth` | `#testimonials`, `.testimonials-track` |
+| Preguntas que se abren | `<details>` / `<summary>` nativos; el "+" es un `::after` | `.faq-item` |
+| Validación del formulario | `required`, `type="email"` + `:user-invalid` (rojo solo después de tocar el campo) | `.field-input`, `.field-error` |
+| Fondo del hero | `repeating-linear-gradient` (líneas) + `radial-gradient` (resplandor) | `.hero` |
+| Entrada al cargar | `@keyframes fade-up` + `.delay-1/2/3` | `.fade-up` |
 | Aparecer al hacer scroll | `animation-timeline: view()` dentro de `@supports` | `.reveal` |
-| Parpadeo | `animate-pulse` (Tailwind) | hero |
-| Ruedas que giran y carretera que avanza | `@keyframes girar` / `carretera` sobre el SVG (`transform-box: fill-box`) | `.wheel`, `.road` |
+| Parpadeo | `animate-pulse` (Tailwind) con `motion-reduce:animate-none` | hero |
+| Bici que flota, ruedas que giran, carretera que avanza | `@keyframes float` / `spin-turn` / `road-move` sobre el SVG (`transform-box: fill-box`) | `.hero-bike`, `.wheel`, `.road` |
 | Barra de progreso de lectura | `animation-timeline: scroll()` | `.scroll-progress` |
-| Cinta de texto infinita (marquee) | `translateX(-50%)` con el contenido duplicado | `.marquee` |
+| Cinta de texto infinita | `translateX(-50%)` con el contenido duplicado | `.marquee-track` |
 | Contadores que suben (0 → 1800) | `@property --n` (entero) + `counter-reset` + `content: counter()` + `view()` | `.counter` |
-| Degradado que se mueve en el banner | `background-size: 300%` + animar `background-position` | `.cta` |
+| Degradado que se mueve en el banner | `background-size: 300%` + animar `background-position` | `.cta-banner` |
 | Brillo que cruza la imagen, flecha que se desliza, subrayado del menú | `transition` + `::after` / `transform` | `.thumb`, `.link-arrow`, `.nav-link` |
-| Fuentes e iconos | Google Fonts (Fraunces, Plus Jakarta Sans) y Material Symbols; los iconos se importan dentro de `@layer theme` | `<head>` y `@import` de `styles.css` |
-| Selector de vista: Normal / Esqueleto / Tailwind vs CSS | 3 radios `name="vista"` (excluyentes) + `body:has(#vista-esqueleto:checked)` | `.skeleton-toggle`, secciones 12 y 13 de `styles.css` |
-| Vista "Esqueleto": recuadros y código de la estructura | `outline` + `::before` con el nombre de la etiqueta + panel `.skeleton-code` | sección 12 |
-| Vista "Tailwind vs CSS": marco cian = Tailwind, naranja = CSS propio, etiquetas azules con las clases reales de cada elemento (`content: attr(class)`) | selectores `[class*="text-"]` y `:is(.btn, .route-card...)` + `::before` | sección 13 |
-| Inspector: tocar un elemento → sus clases y el CSS que generan | `document.styleSheets` + `CSS.escape` (único JS propio, `js/inspector.js`) | tarjeta 0 del panel |
-| Panel visual de Tailwind: 10 tarjetas que se deslizan (espaciado, colores, bordes, tipografía, flex, grid, responsive en vivo, estados, Tailwind vs CSS lado a lado, capas) | `.styles-panel` + `.tw-track` (scroll-snap) con clases reales de Tailwind ya renderizadas | `<aside class="styles-panel">` en `index.html` |
-| Validación del formulario | `required`, `type="email"`, `minlength` + `:user-invalid` | `.field__error` |
-| Guardar el envío | Netlify Forms (`data-netlify="true"`) | `<form name="reserva">` |
-
-**Inspector (única parte con JS, opcional):** con la vista "Tailwind vs CSS" activa, tocar cualquier
-elemento muestra en la primera tarjeta del panel sus clases tal como están escritas, cada clase de
-Tailwind (`rounded-full`, `p-6`...) con el CSS real que genera, y cada clase tuya con sus reglas. Lee
-`document.styleSheets`: una hoja en línea es de Tailwind y la enlazada es `css/styles.css`. Se necesita JS
-porque el CSS no puede saber qué elemento tocaste. Para quitarlo, borra su `<script>` en el `<head>`;
-el resto de la página no cambia. Con doble clic (`file://`) el navegador no deja leer `styles.css`; funciona
-con Live Server o en Netlify.
+| Menos movimiento si el usuario lo pide | `@media (prefers-reduced-motion: reduce)` con `animation: none` por clase | final de `styles.css` |
 
 **Límites de la versión sin JS (para explicarlos en la prueba):**
-- El carrusel no avanza solo (no hay autoplay) y los puntos no se actualizan si deslizas con el dedo,
-  solo al pulsar un enlace.
+- El carrusel no avanza solo (no hay autoplay) y los indicadores no se actualizan si deslizas con el dedo,
+  solo al pulsar un enlace. En escritorio las 3 tarjetas caben, por eso los indicadores se ocultan desde 1024 px.
 - El menú móvil no se cierra al pulsar un enlace.
-- `animation-timeline: view()` y `:has()` necesitan un navegador reciente; si no existen, la página
-  se ve igual pero sin esa animación o ese punto activo.
-- El formulario solo guarda datos al estar desplegado en Netlify (en local, el envío da error).
-  Actívalo en Netlify → *Forms* tras el primer despliegue.
-- La única etiqueta `<script>` es la de Tailwind por CDN (es una librería, no código nuestro).
+- `animation-timeline: view()`, `:user-invalid` y `color-mix()` necesitan un navegador reciente; si no existen,
+  la página se ve igual pero sin esa animación o ese detalle.
+- Los formularios no guardan datos: `action="#faq"` solo te lleva a esa sección. Guardar envíos requiere un
+  servicio externo (la versión de estudio usa Netlify Forms).
+- Tailwind por CDN **no es para producción** (compila en el navegador y la consola avisa de ello).
+
+### Vistas de estudio en Rueda Libre: "Esqueleto" y "Tailwind vs CSS"
+
+Abajo a la derecha (centrado en móvil) hay un selector **Normal / Esqueleto / Tailwind vs CSS**. Todo es CSS,
+así que respeta las reglas del simulacro (sin JS, sin `id` en el CSS, sin estilos en línea, sin `!important`).
+
+| Vista | Qué ves |
+|---|---|
+| **Esqueleto** | Cada `header`, `nav`, `main`, `section`, `article`, `form`, `figure` y `details` con un recuadro de color y su nombre, más un panel abajo con el código de la estructura de la página |
+| **Tailwind vs CSS** | **Pasa el mouse** (o toca) cualquier elemento: un recuadro blanco lo marca y una etiqueta blanca dice `<etiqueta class="...">` con todas sus clases. Además: marco cian punteado = el elemento usa clases de Tailwind; marco naranja = usa una clase de `styles.css`; etiqueta azul = su atributo `class` completo. Abajo, 12 tarjetas que se deslizan: cómo leer la vista, espaciado, colores, **tus tokens en Tailwind**, bordes, tipografía, flex, grid, responsive, estados, Tailwind vs `.btn-primary` y **quién gana en la cascada** |
+
+**Cómo funciona (sin JS):**
+- Tres radios con el mismo `name="view"` dentro de `<fieldset class="view-switch">`; cada `<label>` envuelve su radio, así no hace falta `for`/`id`.
+- El CSS pregunta cuál está marcado por su **valor**, no por su id: `body:has(.view-switch [value="skeleton"]:checked)`.
+- La pastilla activa se pinta con `input:checked + span` (el `span` que va justo después del radio marcado).
+- Las etiquetas salen de `::before` con `content: "<section>"` (Esqueleto) o `content: attr(class)` (Tailwind vs CSS).
+- **Inspector con el mouse:** `[class]:hover:not(:has([class]:hover))` elige el elemento con clase más interno bajo el puntero
+  (el que no tiene dentro otro elemento con clase también bajo el puntero). Su `::after` escribe
+  `"<" var(--tag) ' class="' attr(class) '">'`; `--tag` es una variable con el nombre de cada etiqueta
+  (`a { --tag: "a"; }`...), porque CSS no puede leer el nombre de una etiqueta. Los `<svg>` y los `<input>`
+  no admiten `::after`: al pasar sobre ellos verás la etiqueta de su contenedor.
+
+**Lo que no puede hacer sin JS:** mostrar el CSS que genera cada clase (por ejemplo que `p-6` es `padding: 1.5rem`).
+El inspector que lo hace está en `/estudio-rueda-libre/` (necesita JavaScript).
+
+**Para entregar la página "limpia":** borra en `index.html` el bloque que empieza con el comentario
+`VISTAS DE ESTUDIO` (al final del `<body>`) y en `css/styles.css` la **sección 12**. La landing no cambia.
+
+### Versión de estudio (`/estudio-rueda-libre/`)
+
+La landing anterior, pensada para aprender, no para entregar. **No cumple** algunas reglas del simulacro a propósito
+(usa Tailwind v4, un inspector en JS, estilos en línea y `!important`). Lo que trae de más frente a la raíz es el **inspector**. Trae:
+
+- **Selector de vista** (Normal / Esqueleto / Tailwind vs CSS): 3 radios `name="vista"` + `body:has(#vista-esqueleto:checked)` (aquí sí usa `id`; en la raíz se hizo con `[value]` para cumplir el simulacro).
+- **Esqueleto:** recuadros con el nombre de cada etiqueta (`outline` + `::before`) y el código de la estructura.
+- **Tailwind vs CSS:** marco cian = Tailwind, naranja = CSS propio, etiquetas con las clases reales de cada elemento
+  (`content: attr(class)`).
+- **Panel visual de Tailwind:** 10 tarjetas que se deslizan (espaciado, colores, bordes, tipografía, flex, grid, estados...).
+- **Inspector:** con la vista "Tailwind vs CSS" activa, tocar un elemento muestra sus clases y el CSS real que genera.
+  Lee `document.styleSheets`, por eso se necesita JS (el CSS no sabe qué elemento tocaste) y no funciona con doble clic
+  (`file://`): usa Live Server o Netlify. Para quitarlo, borra su `<script>` del `<head>`.
+- **Formulario con Netlify Forms** (`data-netlify="true"`) que redirige a `gracias.html`.
 
 Para entender animaciones: `transition` anima el cambio entre dos estados; `@keyframes` anima una
 secuencia por sí sola. Anima solo `transform` y `opacity`, y respeta `prefers-reduced-motion`.
+
+### La guía (`/guia/`)
 
 **Regla simple:** `data/` = qué dice la página, `modules/` = cómo se comporta, `css/` = cómo se ve.
 
@@ -160,12 +225,35 @@ secuencia por sí sola. Anima solo `transform` y `opacity`, y respeta `prefers-r
 
 ## 3. Cómo instalar Tailwind CSS
 
-Hay tres formas. Para la prueba técnica, lo normal es la 2 (CLI) o la 3 (Vite). Esta página usa la 1.
+Hay tres formas. Para la prueba técnica, lo normal es la 2 (CLI) o la 3 (Vite). Rueda Libre usa la 1 con **v3**;
+la guía y la versión de estudio usan la 1 con **v4**.
 
-### Opción 1 · CDN (la que usa este proyecto)
+### Opción 1 · CDN (la que usan estos proyectos)
 
 Sin instalación, ideal para prototipos y demos. **No es para producción** (carga todo el compilador
 en el navegador).
+
+**v3** (la del simulacro y de Rueda Libre): el script y, después, el bloque de configuración.
+
+```html
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { accent: 'var(--color-accent)' },   // clase: bg-accent, text-accent
+        fontFamily: { sans: ['Poppins', 'sans-serif'] },
+        borderRadius: { card: 'var(--radius-card)' }    // clase: rounded-card
+      }
+    }
+  }
+</script>
+```
+
+Reglas de la v3 por CDN: la configuración va **después** del script de Tailwind y se llama `tailwind.config` (no `tailwind.config.js`);
+los colores definidos con `var(--...)` no admiten el modificador de opacidad (`bg-accent/50` no funciona).
+
+**v4** (la de la guía y la versión de estudio):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -282,9 +370,11 @@ Personalizar el tema en v4:
 |---|---|---|
 | Un color/tamaño dinámico no aparece (`` `bg-${color}-500` ``) | Tailwind lee el texto del código: no puede adivinar clases armadas con variables | Escribe la clase **completa** en el código: `const mapa = { rojo: 'bg-red-500', azul: 'bg-blue-500' }` |
 | La clase existe en el HTML pero no se genera (v3) | El archivo no está en `content` de `tailwind.config.js` | Añade la ruta: `content: ['./index.html', './src/**/*.{js,jsx}']` |
-| Una clase "pierde" contra otra | Especificidad o CSS propio con más peso | Quita el CSS propio en conflicto o usa el modificador `!` (`!mt-0`) como último recurso |
+| Una clase "pierde" contra otra | Especificidad o CSS propio con más peso | Quita el CSS propio en conflicto. El modificador `!` (`!mt-0`) es el último recurso y **el simulacro prohíbe `!important`** |
+| `bg-accent/50` no hace nada (v3 por CDN) | El color viene de `var(--...)` y Tailwind no puede calcular la opacidad | Define otro token con la opacidad (`--color-accent-soft`) o usa `color-mix()` en tu CSS |
+| La configuración de Tailwind no se aplica (v3 por CDN) | El bloque `tailwind.config` va antes del script del CDN, o tiene otro nombre | Primero `<script src="https://cdn.tailwindcss.com">` y después `tailwind.config = {...}` |
 | `hover:`/`md:` no responden | Faltan espacios, o `md:` se interpreta mal: Tailwind es *mobile-first* | `md:flex` significa "desde 768px hacia arriba". Escribe primero el estilo móvil sin prefijo |
-| Los estilos de Tailwind se ven distintos con mi CSS | Mi CSS pisa el *preflight* (reset) de Tailwind | Pon tu CSS en `@layer` (como hace esta página en `css/styles.css`) |
+| Los estilos de Tailwind se ven distintos con mi CSS | Mi CSS pisa el *preflight* (reset) de Tailwind | Pon tu CSS en `@layer` (como hace la guía) o evita reglas de elemento que choquen con el *preflight* (en Rueda Libre se usan clases) |
 | `h-screen` en móvil queda cortado | La barra del navegador móvil cambia la altura | Usa `h-dvh` o `min-h-dvh` |
 | Una imagen se deforma | Falta `object-cover` / `object-contain` | `class="w-full h-48 object-cover"` |
 
@@ -337,9 +427,23 @@ Personalizar el tema en v4:
 9. Usa nombres claros y consistentes (BEM en CSS propio, o solo utilidades en Tailwind).
 10. Sube a Netlify y **prueba la URL final**, no solo la versión local.
 
+### Reglas del simulacro (resumen para revisar al final)
+
+- Sin IA durante la prueba; **cero JavaScript propio** (solo scripts de CDN y `tailwind.config`).
+- Sin `style=""`, sin `!important`, sin estilos por `id`, sin `href="#"`.
+- Una sola página: los formularios apuntan a una sección (`action="#faq"`).
+- Colores, fuente y radios como **variables** en `:root`; clases en inglés, por función (`.site-header`, `.btn-primary`).
+- `<img>` con `alt`, `width`, `height` y `loading="lazy"`; iconos SVG inline.
+- Responsive sin scroll horizontal desde 320 px; breakpoints 768 y 1024; zonas táctiles de 44 px.
+- Estados `hover`, `focus-visible` y `active` con `transition`; `scroll-margin-top` en las secciones.
+- HTML validado en <https://validator.w3.org> con **0 errores**.
+
 ## 6. Orden recomendado para estudiar el código
 
-(Rutas dentro de la carpeta `guia/`.)
+**Rueda Libre (raíz):** lee primero `index.html` (el `<head>` con la configuración de Tailwind, el menú sin JS,
+el carrusel) y luego `css/styles.css` en el orden de su índice: tokens → base → botones → header → hero → tarjetas → animaciones.
+
+**La guía** (rutas dentro de la carpeta `guia/`):
 
 1. `index.html`: la estructura semántica de la propia página (header, nav, main, section, footer)
    y los comentarios de cada módulo.
@@ -354,7 +458,12 @@ Personalizar el tema en v4:
 
 | Decisión | Dónde verla |
 |---|---|
-| Nuestro CSS en `@layer app`, entre el reset de Tailwind y sus utilidades | `css/styles.css` |
+| Tokens en `:root` y leídos por `tailwind.config` con `var(--...)`: una sola fuente de verdad | `css/styles.css`, `<head>` de `index.html` |
+| `.page-section { scroll-margin-top }`: el header fijo no tapa el título al saltar a una sección | `css/styles.css` |
+| Reducir movimiento sin `!important`: la regla va al final y con la misma especificidad | sección 11 de `css/styles.css` |
+| Vistas de estudio sin `id` en el CSS: los radios se leen por su `value` con `:has()` | sección 12 de `css/styles.css` |
+| Las utilidades de Tailwind ganan a tu CSS sin `!important`: el CDN v3 añade su `<style>` después de `styles.css` | `<head>` (ver tarjeta 11 de la vista Tailwind vs CSS) |
+| Nuestro CSS en `@layer app`, entre el reset de Tailwind y sus utilidades | `guia/css/styles.css` |
 | Variables con prefijo `--app-` para no pisar el tema de Tailwind | `css/base.css` |
 | `.tw-scope` deshace nuestros estilos de elementos dentro de las demos de Tailwind | `css/modules.css` |
 | Las demos responsive van en un `<iframe>` porque las media queries miran el viewport | `css-lab.js`, `tailwind.js` |
