@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rueda Libre: rutas guiadas en bicicleta. Elige tu ruta y reserva tu bici.">
+  <title>Rueda Libre · Rutas en bicicleta</title>
+
+  <!-- 1) NUESTRO CSS primero: declara el orden de capas (ver css/styles.css) -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- 2) Tailwind v4 por CDN. Solo para aprender/prototipar; en producción se compila (CLI o Vite). -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+
+<!--
+  CÓMO LEER ESTE ARCHIVO
+  - HTML semántico: header, nav, main, section, article, form, footer.
+  - Clases de Tailwind: layout y estilo ("flex", "gap-6", "md:grid-cols-3"...).
+  - Clases propias (css/styles.css): hero, btn, btn--ghost, route-card, hero__bike.
+  - Mobile-first: lo que NO lleva prefijo vale para móvil; "md:" aplica desde 768px.
+-->
+<body>
+  <!-- Enlace para saltar la navegación (teclado y lectores de pantalla) -->
+  <a href="#contenido"
+     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-green-500 focus:px-4 focus:py-2 focus:text-green-950">
+    Saltar al contenido
+  </a>
+
+  <!-- ===================== HEADER + NAV ===================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <a href="#inicio" class="text-xl font-extrabold tracking-tight">
+        Rueda<span class="text-green-500">Libre</span>
+      </a>
+
+      <!-- MENÚ SIN JS ("checkbox hack"):
+           1. Un checkbox oculto guarda el estado abierto/cerrado.
+           2. El <label for="menu-toggle"> es el botón: al pulsarlo marca/desmarca el checkbox.
+           3. El <nav> usa "peer-checked:block": se muestra cuando el checkbox hermano anterior está marcado.
+           "peer" va en el checkbox y debe estar ANTES (en el HTML) de lo que reacciona. -->
+      <input id="menu-toggle" type="checkbox" class="peer sr-only" aria-label="Abrir o cerrar el menú">
+      <label for="menu-toggle"
+             class="cursor-pointer rounded-lg p-2 hover:bg-slate-800 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500 md:hidden">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </label>
+
+      <!-- En móvil empieza oculto (hidden); desde md: siempre visible (md:block) -->
+      <nav aria-label="Principal"
+           class="absolute left-0 top-full hidden w-full peer-checked:block border-b border-slate-800 bg-slate-900 p-4
+                  md:static md:block md:w-auto md:border-0 md:bg-transparent md:p-0">
+        <ul class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+          <li><a class="text-slate-300 hover:text-green-400" href="#rutas">Rutas</a></li>
+          <li><a class="text-slate-300 hover:text-green-400" href="#como-funciona">¿Cómo funciona?</a></li>
+          <li><a class="text-slate-300 hover:text-green-400" href="#planes">Planes</a></li>
+          <li><a class="btn !py-2" href="#reserva">Reservar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===================== HERO ===================== -->
+    <section id="inicio" class="hero" aria-labelledby="hero-titulo">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
+        <div>
+          <!-- ANIMACIÓN A) Tailwind: animate-pulse hace parpadear el punto (viene incluida) -->
+          <p class="fade-up mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-green-400">
+            <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500" aria-hidden="true"></span>
+            Cupos abiertos · Bogotá
+          </p>
+          <!-- ANIMACIÓN B) CSS propio: .fade-up (@keyframes) y --delay escalona la entrada -->
+          <h1 id="hero-titulo" class="fade-up text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl" style="--delay:100ms">
+            Pedalea de noche. <span class="text-green-500">Descubre la ciudad.</span>
+          </h1>
+          <p class="fade-up mt-5 max-w-prose text-lg text-slate-300" style="--delay:200ms">
+            Alquila tu bici, elige una ruta y sal con guías locales. Casco, luces y seguro incluidos.
+          </p>
+          <div class="fade-up mt-8 flex flex-wrap gap-4" style="--delay:300ms">
+            <a class="btn" href="#reserva">Reserva tu bici</a>
+            <a class="btn btn--ghost" href="#rutas">Ver rutas</a>
+          </div>
+        </div>
+
+        <!-- Ilustración decorativa: aria-hidden porque no aporta información -->
+        <div class="hero__bike flex justify-center" aria-hidden="true">
+          <svg viewBox="0 0 200 120" class="w-full max-w-md" fill="none" stroke="#22c55e" stroke-width="4"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="45" cy="80" r="28" />
+            <circle cx="155" cy="80" r="28" />
+            <path d="M45 80 80 40h40l35 40M80 40l25 40h-60M120 40l-15 40M72 30h20M115 28l10-10h12" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RUTAS ===================== -->
+    <section id="rutas" class="mx-auto max-w-6xl px-4 py-16" aria-labelledby="rutas-titulo">
+      <h2 id="rutas-titulo" class="text-3xl font-bold">Elige tu ruta</h2>
+      <p class="mt-2 text-slate-400">Tres recorridos para tres ritmos distintos.</p>
+
+      <!-- 1 columna en móvil, 3 desde md: (mobile-first) -->
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+
+        <!-- ANIMACIÓN C) "reveal": aparece al hacer scroll, solo con CSS
+             (animation-timeline: view(), ver css/styles.css) -->
+        <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <p class="text-sm font-semibold text-green-400">Fácil · 8 km</p>
+          <h3 class="mt-2 text-xl font-bold">Ruta del Centro</h3>
+          <p class="mt-3 text-slate-300">Plazas, murales y cafés. Ideal para estrenar la bici.</p>
+          <p class="mt-5 text-2xl font-extrabold">$35.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+        </article>
+
+        <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <p class="text-sm font-semibold text-yellow-400">Media · 18 km</p>
+          <h3 class="mt-2 text-xl font-bold">Ruta Nocturna</h3>
+          <p class="mt-3 text-slate-300">Luna, miradores y la ciudad iluminada desde las alturas.</p>
+          <p class="mt-5 text-2xl font-extrabold">$55.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+        </article>
+
+        <article class="reveal route-card rounded-xl border border-slate-700 bg-slate-800 p-6">
+          <p class="text-sm font-semibold text-red-400">Difícil · 32 km</p>
+          <h3 class="mt-2 text-xl font-bold">Ruta de Montaña</h3>
+          <p class="mt-3 text-slate-300">Subidas largas y senderos. Para quienes buscan reto.</p>
+          <p class="mt-5 text-2xl font-extrabold">$80.000 <span class="text-sm font-normal text-slate-400">/ persona</span></p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO FUNCIONA ===================== -->
+    <section id="como-funciona" class="border-y border-slate-800 bg-slate-950/40" aria-labelledby="pasos-titulo">
+      <div class="mx-auto max-w-6xl px-4 py-16">
+        <h2 id="pasos-titulo" class="text-3xl font-bold">¿Cómo funciona?</h2>
+
+        <!-- <ol>: el orden importa, por eso es una lista ordenada -->
+        <ol class="mt-10 grid gap-8 sm:grid-cols-3">
+          <li class="flex gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-500 font-bold text-green-950">1</span>
+            <div>
+              <h3 class="font-bold">Elige tu ruta</h3>
+              <p class="mt-1 text-slate-400">Según tu nivel y el tiempo que tengas.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-500 font-bold text-green-950">2</span>
+            <div>
+              <h3 class="font-bold">Reserva en línea</h3>
+              <p class="mt-1 text-slate-400">Un formulario de un minuto y recibes confirmación.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-500 font-bold text-green-950">3</span>
+            <div>
+              <h3 class="font-bold">Pedalea</h3>
+              <p class="mt-1 text-slate-400">Te esperamos con bici, casco y guía.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== CARRUSEL DE OPINIONES =====================
+         Cómo funciona (3 piezas):
+         1. HTML: una lista <ul> donde cada <li> es una diapositiva.
+         2. CSS:  la lista es una fila con scroll horizontal y "scroll-snap" (css/styles.css).
+                  Cada diapositiva mide el 100 % del ancho y se "pega" al detenerse.
+         3. Navegación SIN JS: enlaces de ancla. Cada <li> tiene un id (op-1, op-2...)
+                  y los botones/puntos son <a href="#op-2">. El navegador desplaza hasta el id.
+         Ventaja: sin librerías, funciona con el dedo (swipe) y el teclado de forma nativa. -->
+    <section id="opiniones" class="mx-auto max-w-3xl px-4 py-16"
+             aria-roledescription="carrusel" aria-label="Opiniones de clientes">
+      <h2 class="text-center text-3xl font-bold">Lo que dicen los ciclistas</h2>
+
+      <div class="carousel mt-10">
+        <!-- tabindex="0": permite enfocar la pista y mover con las flechas del teclado -->
+        <ul class="carousel__track" tabindex="0">
+          <li id="op-1" class="carousel__slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+            <a class="carousel__btn carousel__arrow carousel__arrow--prev" href="#op-4" aria-label="Opinión anterior">‹</a>
+            <a class="carousel__btn carousel__arrow carousel__arrow--next" href="#op-2" aria-label="Opinión siguiente">›</a>
+            <figure class="rounded-xl border border-slate-700 bg-slate-800 p-8 text-center">
+              <blockquote class="text-lg text-slate-200">“La ruta nocturna fue lo mejor de mi viaje. Las luces y la guía, perfectas.”</blockquote>
+              <figcaption class="mt-4 font-semibold text-green-400">Camila R. <span class="font-normal text-slate-400">· Medellín</span></figcaption>
+            </figure>
+          </li>
+          <li id="op-2" class="carousel__slide" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+            <a class="carousel__btn carousel__arrow carousel__arrow--prev" href="#op-1" aria-label="Opinión anterior">‹</a>
+            <a class="carousel__btn carousel__arrow carousel__arrow--next" href="#op-3" aria-label="Opinión siguiente">›</a>
+            <figure class="rounded-xl border border-slate-700 bg-slate-800 p-8 text-center">
+              <blockquote class="text-lg text-slate-200">“Nunca había montado de noche. Me sentí seguro todo el recorrido.”</blockquote>
+              <figcaption class="mt-4 font-semibold text-green-400">Andrés M. <span class="font-normal text-slate-400">· Cali</span></figcaption>
+            </figure>
+          </li>
+          <li id="op-3" class="carousel__slide" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+            <a class="carousel__btn carousel__arrow carousel__arrow--prev" href="#op-2" aria-label="Opinión anterior">‹</a>
+            <a class="carousel__btn carousel__arrow carousel__arrow--next" href="#op-4" aria-label="Opinión siguiente">›</a>
+            <figure class="rounded-xl border border-slate-700 bg-slate-800 p-8 text-center">
+              <blockquote class="text-lg text-slate-200">“El pase mensual se paga solo. Ya voy por mi tercera ruta.”</blockquote>
+              <figcaption class="mt-4 font-semibold text-green-400">Laura P. <span class="font-normal text-slate-400">· Bogotá</span></figcaption>
+            </figure>
+          </li>
+          <li id="op-4" class="carousel__slide" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+            <a class="carousel__btn carousel__arrow carousel__arrow--prev" href="#op-3" aria-label="Opinión anterior">‹</a>
+            <a class="carousel__btn carousel__arrow carousel__arrow--next" href="#op-1" aria-label="Opinión siguiente">›</a>
+            <figure class="rounded-xl border border-slate-700 bg-slate-800 p-8 text-center">
+              <blockquote class="text-lg text-slate-200">“La ruta de montaña es dura, pero las vistas valen cada subida.”</blockquote>
+              <figcaption class="mt-4 font-semibold text-green-400">Julián T. <span class="font-normal text-slate-400">· Bucaramanga</span></figcaption>
+            </figure>
+          </li>
+        </ul>
+
+        <!-- Puntos: cada uno es un enlace al id de su diapositiva.
+             El punto activo se pinta con :has(:target) en el CSS. -->
+        <div class="carousel__dots mt-6 flex items-center justify-center gap-3">
+          <a class="carousel__dot" href="#op-1" aria-label="Ir a la opinión 1"></a>
+          <a class="carousel__dot" href="#op-2" aria-label="Ir a la opinión 2"></a>
+          <a class="carousel__dot" href="#op-3" aria-label="Ir a la opinión 3"></a>
+          <a class="carousel__dot" href="#op-4" aria-label="Ir a la opinión 4"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PLANES ===================== -->
+    <section id="planes" class="mx-auto max-w-6xl px-4 py-16" aria-labelledby="planes-titulo">
+      <h2 id="planes-titulo" class="text-3xl font-bold">Planes</h2>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <article class="rounded-xl border border-slate-700 bg-slate-800 p-8">
+          <h3 class="text-xl font-bold">Salida única</h3>
+          <p class="mt-2 text-slate-400">Una ruta, una noche.</p>
+          <ul class="mt-6 space-y-2 text-slate-300">
+            <li>✔ Bici y casco</li>
+            <li>✔ Guía local</li>
+            <li>✔ Luces incluidas</li>
+          </ul>
+          <a class="btn btn--ghost mt-8 w-full" href="#reserva">Elegir</a>
+        </article>
+
+        <!-- Plan destacado: borde verde y etiqueta con posición absoluta -->
+        <article class="relative rounded-xl border-2 border-green-500 bg-slate-800 p-8">
+          <span class="absolute -top-3 right-6 rounded-full bg-green-500 px-3 py-1 text-xs font-bold text-green-950">
+            Más popular
+          </span>
+          <h3 class="text-xl font-bold">Pase mensual</h3>
+          <p class="mt-2 text-slate-400">Hasta 4 salidas al mes.</p>
+          <ul class="mt-6 space-y-2 text-slate-300">
+            <li>✔ Todo lo de salida única</li>
+            <li>✔ 25 % de descuento</li>
+            <li>✔ Prioridad en reservas</li>
+          </ul>
+          <a class="btn mt-8 w-full" href="#reserva">Elegir</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== RESERVA (FORMULARIO ACCESIBLE) ===================== -->
+    <section id="reserva" class="border-t border-slate-800 bg-slate-950/40" aria-labelledby="reserva-titulo">
+      <div class="mx-auto max-w-xl px-4 py-16">
+        <h2 id="reserva-titulo" class="text-3xl font-bold">Reserva tu bici</h2>
+        <p class="mt-2 text-slate-400">Todos los campos son obligatorios.</p>
+
+        <!-- SIN JS:
+             - required, type="email" y minlength: el navegador valida solo y bloquea el envío.
+             - :user-invalid (CSS) muestra nuestro mensaje DESPUÉS de que el usuario toca el campo.
+             - data-netlify="true": Netlify guarda el envío y luego redirige a action (gracias.html).
+               El campo oculto "form-name" es obligatorio para que Netlify sepa qué formulario es. -->
+        <form name="reserva" method="POST" action="gracias.html" data-netlify="true" class="mt-8 space-y-5">
+          <input type="hidden" name="form-name" value="reserva">
+
+          <div>
+            <!-- label + for + id: al hacer clic en el texto se enfoca el campo -->
+            <label for="nombre" class="mb-1 block font-semibold">Nombre</label>
+            <input id="nombre" name="nombre" type="text" required minlength="3" autocomplete="name"
+                   class="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5"
+                   aria-describedby="nombre-error">
+            <p id="nombre-error" class="field__error">Escribe tu nombre (mínimo 3 letras).</p>
+          </div>
+
+          <div>
+            <label for="email" class="mb-1 block font-semibold">Correo</label>
+            <input id="email" name="email" type="email" required autocomplete="email"
+                   class="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5"
+                   aria-describedby="email-error">
+            <p id="email-error" class="field__error">Escribe un correo válido, por ejemplo ana@correo.com.</p>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="ruta" class="mb-1 block font-semibold">Ruta</label>
+              <select id="ruta" name="ruta" required
+                      class="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5"
+                      aria-describedby="ruta-error">
+                <option value="">Elige una…</option>
+                <option>Ruta del Centro</option>
+                <option>Ruta Nocturna</option>
+                <option>Ruta de Montaña</option>
+              </select>
+              <p id="ruta-error" class="field__error">Elige una ruta.</p>
+            </div>
+
+            <div>
+              <label for="fecha" class="mb-1 block font-semibold">Fecha</label>
+              <input id="fecha" name="fecha" type="date" required
+                     class="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5"
+                     aria-describedby="fecha-error">
+              <p id="fecha-error" class="field__error">Elige una fecha.</p>
+            </div>
+          </div>
+
+          <button type="submit" class="btn w-full">Confirmar reserva</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="border-t border-slate-800">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-slate-400 sm:flex-row sm:justify-between">
+      <p>© 2026 Rueda Libre · Proyecto de ejemplo</p>
+      <p><a class="hover:text-green-400" href="mailto:hola@ruedalibre.co">hola@ruedalibre.co</a></p>
+    </div>
+  </footer>
+</body>
+</html>

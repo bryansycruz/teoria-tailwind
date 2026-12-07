@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <!-- Ilustración simple para la demo de object-fit (800 × 400, proporción 2:1) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1120"/>
+      <stop offset="0.6" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fde68a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <g fill="#f8fafc">
+    <circle cx="80" cy="60" r="2"/><circle cx="190" cy="40" r="1.5"/><circle cx="300" cy="90" r="2"/>
+    <circle cx="420" cy="35" r="1.5"/><circle cx="520" cy="70" r="2"/><circle cx="720" cy="50" r="1.5"/>
+    <circle cx="140" cy="130" r="1.5"/><circle cx="460" cy="120" r="1.5"/><circle cx="760" cy="140" r="2"/>
+  </g>
+  <circle cx="640" cy="95" r="70" fill="url(#glow)"/>
+  <circle cx="640" cy="95" r="34" fill="#fde68a"/>
+  <path d="M0 290 L120 200 L210 260 L330 160 L460 270 L560 210 L680 280 L800 220 L800 400 L0 400 Z" fill="#312e81"/>
+  <path d="M0 330 L150 270 L290 320 L420 260 L560 330 L700 290 L800 320 L800 400 L0 400 Z" fill="#1e1b4b"/>
+  <path d="M330 400 C 380 350, 420 340, 470 330 L 500 330 C 470 345, 450 360, 440 400 Z" fill="#475569"/>
+  <g fill="#38bdf8">
+    <circle cx="200" cy="350" r="3"/><circle cx="240" cy="345" r="3"/><circle cx="560" cy="360" r="3"/>
+    <circle cx="610" cy="352" r="3"/><circle cx="90" cy="365" r="3"/>
+  </g>
+  <text x="24" y="380" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="20" font-weight="700">800 × 400</text>
+</svg>

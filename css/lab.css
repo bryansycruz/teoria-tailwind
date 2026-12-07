@@ -1,0 +1,321 @@
+/* =====================================================================
+   lab.css — Módulo 2: estilos de las demos del Laboratorio CSS
+   ---------------------------------------------------------------------
+   OJO: las propiedades que se están ESTUDIANDO (flex-direction, gap,
+   position, box-sizing…) NO están aquí: las pone JS como estilo inline
+   según los controles. Aquí solo está la "decoración" de cada demo.
+   Prefijos: bm- (box model), fx- (flex), gd- (grid), pos- (position),
+             spec- (especificidad), dp-/un-/of- (display, unidades, object-fit)
+   ===================================================================== */
+
+/* ---------- Estructura común de cada laboratorio ---------- */
+.lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.lab-lead { flex: 1 1 30rem; max-width: 52rem; margin: 0; }
+
+.lab-stage {
+  margin: 1rem 0;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background-color: var(--bg-deep);
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.lab-stage--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 13rem;
+}
+
+.lab-item-controls { margin-top: 0.75rem; }
+.lab-item-title { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+.lab-axis { margin: 0.75rem 0 0; color: var(--text-2); font-size: 0.9rem; }
+.lab-explain,
+.lab-math {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--app-radius-sm);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.lab-subtitle { margin: 2.25rem 0 0.75rem; font-size: 1.05rem; }
+.lab-table { margin: 1rem 0; }
+[data-code-out] { margin-top: 1rem; }
+
+/* ---------- 1. BOX MODEL (colores como en DevTools) ---------- */
+.bm-margin {
+  display: inline-block;
+  border-radius: 0.25rem;
+  /* rayas = margin (espacio exterior, transparente en la vida real) */
+  background: repeating-linear-gradient(45deg, rgb(251 146 60 / 0.35) 0 6px, rgb(251 146 60 / 0.12) 6px 12px);
+}
+.bm-box {
+  border-style: solid;
+  border-color: #facc15;               /* border  = amarillo */
+  background: rgb(34 197 94 / 0.35);   /* padding = verde */
+}
+.bm-content {
+  overflow: hidden;
+  padding: 0.9rem 0;
+  background: rgb(56 189 248 / 0.6);   /* contenido = azul */
+  color: #0b1120;
+  font-family: var(--app-font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+.bm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.bm-legend li + li { margin-top: 0; }
+.bm-swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.25rem;
+  border-radius: 0.2rem;
+  vertical-align: -0.1rem;
+}
+.bm-swatch--margin { background: rgb(251 146 60 / 0.6); }
+.bm-swatch--border { background: #facc15; }
+.bm-swatch--padding { background: rgb(34 197 94 / 0.6); }
+.bm-swatch--content { background: rgb(56 189 248 / 0.8); }
+
+/* ---------- 2. FLEXBOX ---------- */
+.fx-container {
+  display: flex; /* el resto de propiedades flex las pone JS */
+  min-height: 15rem;
+  padding: 0.75rem;
+  border: 1.5px dashed var(--indigo);
+  border-radius: var(--app-radius-sm);
+  background: var(--indigo-soft);
+}
+.fx-item {
+  padding: 0.6rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* Alturas y tamaños distintos para que align-items y baseline se noten */
+.fx-item:nth-child(2) { padding-block: 1.4rem; }
+.fx-item:nth-child(3) { font-size: 1.15rem; }
+.fx-item:nth-child(5) { padding-block: 1rem; }
+.fx-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- 3. GRID ---------- */
+.gd-container {
+  display: grid; /* columnas y gap: JS */
+  grid-auto-rows: minmax(3.5rem, auto);
+  padding: 0.75rem;
+  border: 1.5px dashed var(--indigo);
+  border-radius: var(--app-radius-sm);
+  background: var(--indigo-soft);
+}
+.gd-item {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--app-font-mono);
+  font-weight: 700;
+}
+.gd-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Layout con nombres de área: el "dibujo" del layout está en el propio CSS */
+.gd-areas {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-areas:
+    "header"
+    "main"
+    "sidebar"
+    "footer";
+}
+.gd-areas.is-desktop {
+  grid-template-columns: 9rem 1fr;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+}
+.gd-areas__item {
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  color: #0b1120;
+  font-family: var(--app-font-mono);
+  font-weight: 700;
+  text-align: center;
+}
+.gd-areas__item:nth-child(1) { background: var(--accent); }
+.gd-areas__item:nth-child(2) { background: var(--indigo); }
+.gd-areas__item:nth-child(3) { min-height: 7rem; background: var(--ok); }
+.gd-areas__item:nth-child(4) { background: var(--warn); }
+
+/* ---------- 4. POSITION ----------
+   .pos-frame  = "ventana": transform la convierte en referencia de fixed
+   .pos-scroll = "documento": hace scroll y es position: relative
+   .pos-parent = "padre": su position la cambia JS                       */
+.pos-frame {
+  position: relative;
+  height: 21rem;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--app-radius);
+  background: var(--bg-deep);
+  transform: translateZ(0); /* ← crea el bloque contenedor para hijos fixed */
+}
+.pos-frame::after {
+  content: attr(data-name);
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  color: var(--muted);
+  font-family: var(--app-font-mono);
+  font-size: 0.7rem;
+}
+.pos-scroll {
+  position: relative;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+}
+.pos-scroll::after { content: ""; display: block; height: 10rem; } /* espacio extra para hacer scroll */
+.pos-scroll::before,
+.pos-parent::before {
+  content: attr(data-name);
+  display: block;
+  color: var(--muted);
+  font-family: var(--app-font-mono);
+  font-size: 0.7rem;
+}
+.pos-parent {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px dashed var(--indigo);
+  border-radius: var(--app-radius-sm);
+}
+.pos-slot {
+  width: fit-content;
+  border-radius: 0.5rem;
+  outline: 1.5px dashed var(--border-strong);
+}
+.pos-target {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 3.2rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.6);
+  color: #0b1120;
+  font-weight: 800;
+}
+.pos-text { margin: 0.5rem 0; color: var(--muted); font-size: 0.88rem; }
+
+/* Caja de referencia actual */
+.is-ref { outline: 2px solid var(--ok); outline-offset: -2px; }
+.pos-parent.is-ref::before,
+.pos-scroll.is-ref::before,
+.pos-frame.is-ref::after { color: var(--ok); font-weight: 700; }
+
+/* ---------- 5. ESPECIFICIDAD ---------- */
+.spec-stage {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--bg-deep);
+  text-align: center;
+}
+.spec-stage ul { margin: 0; padding: 0; list-style: none; }
+.spec-stage a { color: var(--text-2); font-size: 1.75rem; font-weight: 800; }
+.spec-input--a { border-left: 4px solid #38bdf8 !important; }
+.spec-input--b { border-left: 4px solid #fb7185 !important; }
+.spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+}
+.spec-winner {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-left: 4px solid var(--muted);
+  border-radius: var(--app-radius-sm);
+  background: var(--surface);
+  font-size: 0.92rem;
+}
+.spec-winner--a { border-left-color: #38bdf8; }
+.spec-winner--b { border-left-color: #fb7185; }
+.spec-winner--inline { border-left-color: #f59e0b; }
+
+/* ---------- 6. UNIDADES E IMÁGENES ---------- */
+.dp-text { margin: 0; color: var(--text-2); line-height: 2; }
+.dp-item {
+  /* display: lo pone JS */
+  width: 110px;
+  height: 50px;
+  margin: 10px;
+  padding: 4px 8px;
+  border: 2px solid var(--accent);
+  border-radius: 0.4rem;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.un-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+.un-box {
+  padding: 0.5em 1em;
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+}
+.un-box--em { font-size: 1.5em; border-left: 4px solid var(--warn); }   /* depende del padre */
+.un-box--rem { font-size: 1.5rem; border-left: 4px solid var(--ok); }   /* depende de <html> */
+
+.of-card {
+  width: min(100%, 22rem);
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--surface);
+}
+.of-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  /* tablero de ajedrez: deja ver el espacio vacío con contain / none */
+  background: repeating-conic-gradient(#334155 0 25%, #1e293b 0 50%) 0 0 / 16px 16px;
+}
+.of-caption { margin-top: 0.4rem; color: var(--muted); font-size: 0.8rem; text-align: center; }

@@ -1,0 +1,631 @@
+/* =====================================================================
+   modules.css — Estilos específicos de cada módulo
+   ---------------------------------------------------------------------
+   Prefijos para no mezclar:  sk- (Módulo 1, skeleton)
+                              tw- (Módulo 3, Tailwind)
+                              ic- (Módulo 4, iconos)
+                              faq- (Módulo 5)
+   (El Módulo 2 vive en lab.css)
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   INICIO (hero)
+   --------------------------------------------------------------------- */
+.hero { padding-top: 4rem; }
+
+/* Texto con degradado: el fondo se "recorta" a la forma de las letras */
+.hero__accent {
+  background: linear-gradient(90deg, var(--accent), var(--indigo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__intro { max-width: 46rem; }
+.hero__cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); /* 5 tarjetas en una fila en escritorio */
+  margin-top: 2rem;
+}
+
+/* =====================================================================
+   MÓDULO 1 — ESQUELETO SEMÁNTICO
+   ===================================================================== */
+.sk-chips { margin-bottom: 1rem; }
+.sk-toolbar { margin-top: 0.25rem; }
+
+/* Wireframe + panel: una columna en móvil, dos en pantallas anchas */
+.sk-layout {
+  display: grid;
+  /* minmax(0, 1fr) y no "auto": si no, el <pre> del panel (líneas largas)
+     ensancharía la columna y la página se desbordaría en móvil */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 75em) {
+  .sk-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+
+.sk-figure { margin: 0; }
+.sk-figure figcaption { margin-top: 0.5rem; }
+
+.sk-page {
+  /* Container query: el wireframe se adapta al ancho de SU caja,
+     no al de la ventana. Útil para componentes reutilizables. */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 0.85rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--bg-deep);
+  color: var(--text-2);
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+/* Cada zona = una etiqueta. Su nombre sale del atributo data-label
+   gracias a content: attr(...) → sin duplicar texto en el HTML. */
+.sk-zone {
+  position: relative;
+  padding: 0.85rem 0.6rem 0.6rem;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+.sk-zone::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -0.6rem;
+  left: 0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--app-font-mono);
+  font-size: 0.62rem;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}
+/* Interruptor "versión con divs": cambia la etiqueta por la versión <div> */
+.sk-page.is-divs .sk-zone::before { content: attr(data-div); color: var(--error); }
+
+.sk-zone.is-active {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px rgb(56 189 248 / 0.25);
+}
+.sk-zone.is-active::before { background: var(--accent); color: #0b1120; font-weight: 700; }
+
+/* Piezas falsas del dibujo */
+.sk-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.sk-logo { color: var(--text); font-weight: 800; font-size: 0.85rem; }
+.sk-nav { display: flex; gap: 0.4rem; margin-left: auto; padding: 0.7rem 0.5rem 0.45rem; }
+.sk-link {
+  display: inline-block;
+  width: 2rem;
+  height: 0.45rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--border-strong);
+}
+.sk-main { display: flex; flex-direction: column; gap: 0.85rem; padding-top: 1rem; }
+.sk-hero { background: linear-gradient(135deg, rgb(56 189 248 / 0.08), rgb(129 140 248 / 0.08)); }
+
+.sk-h {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.4rem;
+  padding: 0.55rem 0.4rem 0.2rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.sk-h--1 { font-size: 1rem; }
+.sk-h--2 { font-size: 0.85rem; }
+.sk-h--3 { font-size: 0.75rem; }
+
+.sk-line {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  margin: 0.35rem 0;
+  border-radius: var(--app-radius-pill);
+  background: var(--border);
+}
+.sk-line--short { width: 60%; }
+
+.sk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.8rem; }
+
+/* Los botones del dibujo: zona con relleno sólido */
+.sk-zone.sk-btn {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.35rem 0.65rem;
+  border: 1.5px solid transparent;
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: #0b1120;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.sk-zone.sk-btn--ghost { border-color: var(--accent); background: transparent; color: var(--accent); }
+.sk-zone.sk-btn.is-active { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent); }
+
+.sk-cols { display: grid; gap: 0.85rem; }
+.sk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.sk-price { display: block; color: var(--ok); font-family: var(--app-font-mono); font-size: 0.7rem; }
+
+/* Cuando el wireframe mide ≥ 32rem: contenido + aside en dos columnas */
+@container (min-width: 32rem) {
+  .sk-cols { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+}
+
+.sk-img {
+  display: block;
+  height: 4.5rem;
+  border-radius: 0.4rem;
+  background:
+    radial-gradient(circle at 78% 30%, #fde68a 0 0.55rem, transparent 0.6rem),
+    linear-gradient(160deg, #1e3a8a, #312e81 60%, #0f172a);
+}
+.sk-caption { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.65rem; font-style: italic; }
+
+.sk-input {
+  display: block;
+  height: 1.2rem;
+  margin: 0.35rem 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.3rem;
+  background: var(--bg);
+}
+.sk-form .sk-btn { margin-top: 0.5rem; }
+.sk-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.sk-footer .sk-line { width: 30%; margin: 0; }
+
+/* Panel de detalle */
+.sk-detail { min-height: 20rem; }
+.sk-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.sk-detail__title { margin: 0; }
+.sk-detail__title code { font-size: 1.05rem; }
+.sk-detail__summary { color: var(--text); }
+.sk-errors li::marker { color: var(--error); }
+.sk-detail .table-wrap { margin-top: 0.75rem; }
+
+/* Mapa de encabezados: la sangría sale del nivel (--lvl) */
+.sk-outline { margin-top: 1.25rem; }
+.sk-ol__title { font-size: 0.95rem; }
+.sk-ol__title.is-ok { color: var(--ok); }
+.sk-ol__title.is-bad { color: var(--error); }
+.sk-ol { margin: 0; padding: 0; list-style: none; }
+.sk-ol__item {
+  padding: 0.3rem 0 0.3rem calc((var(--lvl) - 1) * 1.1rem);
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.sk-ol__item.is-error { color: var(--error); }
+.sk-ol__err { display: block; padding-left: 2.6rem; font-size: 0.78rem; }
+
+/* ---------------------------------------------------------------------
+   Formulario accesible (CSS puro)
+   --------------------------------------------------------------------- */
+.sk-form-preview { align-items: flex-start; }
+
+.demo-form {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--surface);
+}
+
+/* <fieldset> trae borde, padding y min-inline-size: min-content por defecto */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-field > label,
+.form-field > legend {
+  padding: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.form-field > legend { margin-bottom: 0.35rem; }
+
+.demo-form input[type="text"],
+.demo-form input[type="email"],
+.demo-form input[type="tel"],
+.demo-form select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+  background: var(--bg);
+  color: var(--text);
+}
+.demo-form input:focus-visible,
+.demo-form select:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+
+/* El estado de error lo marca JS con aria-invalid (sirve a lectores y a CSS).
+   Alternativa solo-CSS moderna: input:user-invalid { ... } */
+.demo-form :is(input, select)[aria-invalid="true"] { border-color: var(--error); }
+
+.form-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.form-choice input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+
+.form-field__hint { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.form-field__error { margin: 0; color: var(--error); font-size: 0.8rem; font-weight: 600; }
+.form-field__error:empty { display: none; }
+
+.demo-form__submit {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--ok);
+  color: #052e16;
+  font-weight: 700;
+  transition: filter var(--transition), transform var(--transition);
+}
+.demo-form__submit:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.demo-form__status { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.demo-form__status:empty { display: none; }
+.demo-form__status.is-error { color: var(--error); }
+.demo-form__status.is-ok { color: var(--ok); }
+
+/* =====================================================================
+   MÓDULO 3 — TAILWIND
+   ===================================================================== */
+
+/* .tw-scope deshace NUESTROS estilos de elementos (títulos, listas, enlaces)
+   para que las demos se vean como en un proyecto Tailwind real, donde solo
+   existe Preflight. :where() hace que el selector valga solo (0,1,0).
+   Las utilidades de Tailwind siguen ganando: están en una capa posterior. */
+.tw-scope :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.tw-scope :where(ul, ol) { list-style: none; }
+.tw-scope a,
+.tw-scope a:where(:hover) { color: inherit; text-decoration: inherit; }
+
+/* Tabla de equivalencias */
+.tw-search { flex: 1 1 16rem; max-width: 24rem; }
+.tw-table td { vertical-align: middle; }
+.tw-cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tw-code {
+  margin: 0;
+  overflow-x: auto;
+  color: #e2e8f0;
+  font-family: var(--app-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+.tw-class {
+  color: var(--accent);
+  font-size: 0.85rem;
+  white-space: normal;
+  word-break: break-word;
+}
+.tw-note { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.78rem; }
+.tw-preview-cell { min-width: 11rem; }
+.tw-nopreview { color: var(--muted); }
+
+/* Muestras base: las utilidades de cada fila las sobrescriben */
+.tw-sample {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  background: #334155;
+  color: #f8fafc;
+  font-size: 0.85rem;
+}
+.tw-sample-text { color: var(--text); }
+.tw-sample-row {
+  min-width: 10rem;
+  padding: 0.4rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 0.4rem;
+}
+.tw-sample-row > span {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--accent);
+}
+.tw-sample-row > span:nth-child(2) { background: var(--indigo); }
+.tw-sample-row > span:nth-child(3) { background: var(--ok); }
+
+/* Playground */
+.tw-play-classes { grid-column: 1 / -1; }
+@media (min-width: 64em) {
+  .tw-play-controls { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+.tw-textarea { min-height: 4.5rem; line-height: 1.5; resize: vertical; }
+
+/* Estados */
+.tw-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.tw-state {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--surface);
+}
+.tw-state__title {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.tw-state__preview {
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: 1.25rem;
+  background: var(--bg);
+}
+.tw-state__code .code-block {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+/* =====================================================================
+   MÓDULO 4 — ICONOS
+   ===================================================================== */
+.ic-proscons { margin: 0.4rem 0; font-size: 0.92rem; }
+
+.ic-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--indigo);
+  border-radius: 0.5rem;
+  background: var(--indigo-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Fila de iconos de ejemplo (Lucide genera <svg class="lucide ...">) */
+.ic-row svg { width: 2rem; height: 2rem; color: var(--accent); }
+.ic-row--fa i { color: var(--accent); font-size: 2rem; }
+
+/* Afinador: JS solo cambia estas 3 variables */
+.ic-tuner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 1.5rem;
+}
+.ic-tuner__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 7rem;
+  margin: 0;
+}
+.ic-tuner__cell figcaption { color: var(--muted); font-family: var(--app-font-mono); font-size: 0.75rem; }
+.ic-tuner svg {
+  width: var(--ic-size, 32px);
+  height: var(--ic-size, 32px);
+  color: var(--ic-color, var(--accent));
+  stroke-width: var(--ic-stroke, 2); /* CSS gana al atributo stroke-width del SVG */
+}
+.ic-tuner .fa-solid { color: var(--ic-color, var(--accent)); font-size: var(--ic-size, 32px); }
+
+/* Alineación icono + texto */
+.ic-align {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+/* Comportamiento por defecto del navegador (sin el reset de Tailwind):
+   el SVG es inline y se apoya en la LÍNEA BASE del texto → queda alto */
+.ic-align--bad svg { display: inline; vertical-align: baseline; }
+.ic-align--good { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ic-align svg { flex-shrink: 0; }
+
+/* Casos de accesibilidad */
+.ic-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.ic-case {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
+  border-radius: var(--app-radius);
+  background: var(--surface);
+}
+.ic-case.is-ok { border-top-color: var(--ok); }
+.ic-case.is-bad { border-top-color: var(--error); }
+.ic-case__head { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.9rem 0; }
+.ic-case__title { margin: 0; font-size: 0.92rem; }
+.ic-case__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5rem;
+  margin: 0.75rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+}
+.ic-case__reads {
+  margin: 0 0.9rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--app-font-mono);
+  font-size: 0.85rem;
+}
+.ic-case__reads span { display: block; color: var(--muted); font-family: var(--app-font-sans); font-size: 0.72rem; }
+.ic-case__note { margin: 0.5rem 0.9rem 0.75rem; color: var(--muted); font-size: 0.85rem; }
+.ic-case__code { margin-top: auto; }
+.ic-case__code .code-block { margin: 0; border-width: 1px 0 0; border-radius: 0; }
+
+.ic-btn-round {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+.ic-btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #0b1120;
+  font-weight: 700;
+}
+.ic-btn-text svg { width: 1.15rem; height: 1.15rem; }
+.ic-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+
+/* Galería */
+.ic-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+.ic-css-details { margin-bottom: 1rem; }
+.ic-css-details summary {
+  width: fit-content;
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =====================================================================
+   MÓDULO 5 — PREGUNTAS DE PRUEBA
+   ===================================================================== */
+.faq-search { flex: 1 1 16rem; max-width: 24rem; }
+.faq-actions { display: flex; gap: 0.5rem; }
+
+.faq-group + .faq-group { margin-top: 2rem; }
+.faq-group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+}
+
+/* Acordeón nativo: <details> + <summary> (accesible sin JS) */
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-sm);
+  background: var(--surface);
+  transition: border-color var(--transition);
+}
+.faq-item + .faq-item { margin-top: 0.5rem; }
+.faq-item[open] { border-color: var(--accent); }
+
+.faq-item__q {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  color: var(--text);
+  font-weight: 600;
+  list-style: none; /* quita el triángulo por defecto... */
+  cursor: pointer;
+}
+.faq-item__q::-webkit-details-marker { display: none; } /* ...también en Safari */
+.faq-item__q::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--accent);
+  font-family: var(--app-font-mono);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.faq-item[open] > .faq-item__q::after { content: "−"; }
+.faq-item__status { flex-shrink: 0; }
+
+.faq-item__a { padding: 0 1rem 1rem; }
+.faq-item__a > p { margin-bottom: 0.75rem; }
+.faq-trap {
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--error);
+  border-radius: 0.4rem;
+  background: var(--error-soft);
+  font-size: 0.9rem;
+}
+.faq-trap strong { color: var(--error); }
+
+/* Modo repaso */
+.faq-review { max-width: 48rem; }
+.faq-review__meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.faq-review__q { color: var(--text); font-size: 1.2rem; font-weight: 700; }
+.faq-review__a {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--bg);
+}
+.faq-review__a > :last-child { margin-bottom: 0; }
+.faq-review__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.faq-review__stats { margin: 1rem 0 0; color: var(--muted); font-size: 0.85rem; }

@@ -1,0 +1,6 @@
+# Evita avisos de saltos de línea (Windows CRLF vs Linux LF) al subir a GitHub
+* text=auto eol=lf
+*.svg text
+*.png binary
+*.jpg binary
+*.webp binary
